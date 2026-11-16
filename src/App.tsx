@@ -1,0 +1,84 @@
+import { AppHeader } from './components/AppHeader';
+import { useI18n } from './i18n/I18nProvider';
+import { isModuleAllowed, useTenant } from './lib/useTenant';
+import { useRouter } from './lib/router';
+import { TripsPage } from './modules/trips/TripsPage';
+import { DriverPage } from './modules/driver/DriverPage';
+import { SignPage } from './modules/driver/SignPage';
+import { DispatcherDashboardPage } from './modules/dashboard/DispatcherDashboardPage';
+import { EsgPage } from './modules/esg/EsgPage';
+import { WbPage } from './modules/whistleblower/WbPage';
+import { WbReportPage } from './modules/whistleblower/WbReportPage';
+import { parseReportHash } from './modules/whistleblower/types';
+import { Lock } from 'lucide-react';
+
+export default function App() {
+  const { t } = useI18n();
+  const { route } = useRouter();
+  const { tenant, loading } = useTenant();
+  const plan = tenant?.plan ?? 'enterprise';
+
+  // Employee report page is accessible via #report?slug=... — no plan gating
+  const reportParams = parseReportHash();
+  if (reportParams) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <WbReportPage slug={reportParams.slug} />
+        </main>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen">
+        <AppHeader />
+        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <p className="py-12 text-center text-sm text-slate-600 dark:text-slate-400">{t('common.loading')}</p>
+        </main>
+      </div>
+    );
+  }
+
+  const renderPage = () => {
+    switch (route) {
+      case 'driver':
+        if (!isModuleAllowed('driver', plan)) return <LockedModule />;
+        return <DriverPage />;
+      case 'driver/sign':
+        if (!isModuleAllowed('driver', plan)) return <LockedModule />;
+        return <SignPage />;
+      case 'dashboard':
+        return <DispatcherDashboardPage />;
+      case 'esg':
+        if (!isModuleAllowed('esg', plan)) return <LockedModule />;
+        return <EsgPage />;
+      case 'whistleblower':
+        if (!isModuleAllowed('whistleblower', plan)) return <LockedModule />;
+        return <WbPage />;
+      case 'trips':
+      default:
+        return <TripsPage />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen">
+      <AppHeader />
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">{renderPage()}</main>
+    </div>
+  );
+}
+
+function LockedModule() {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-col items-center gap-3 py-16 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600">
+        <Lock className="h-6 w-6" aria-hidden="true" />
+      </span>
+      <p className="max-w-sm text-sm text-slate-600 dark:text-slate-400">{t('nav.locked')}</p>
+    </div>
+  );
+}

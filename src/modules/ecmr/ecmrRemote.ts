@@ -1,0 +1,231 @@
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { supabase } from '../../lib/supabase';
+import {
+  isEcmrStatus,
+  type EcmrOrder,
+  type EcmrSignature,
+  type EcmrStatus,
+  type LocationStamp,
+  type SignaturePoint,
+  type SignatureRole,
+  type SignatureStroke,
+} from './types';
+
+export type EcmrRow = {
+  id: string;
+  created_at: string;
+  updated_at: string | null;
+  approved_at: string | null;
+  reference_number: string;
+  truck_license_plate: string;
+  trailer_license_plate: string;
+  driver_name: string;
+  status: EcmrStatus;
+  cargo_details: string | null;
+  document_url: string | null;
+  location_lat: number | null;
+  location_lng: number | null;
+  signature_shipper: string | null;
+  signature_carrier: string | null;
+  signature_consignee: string | null;
+};
+
+export type EcmrInsert = Pick<
+  EcmrRow,
+  | 'reference_number'
+  | 'truck_license_plate'
+  | 'trailer_license_plate'
+  | 'driver_name'
+  | 'status'
+  | 'cargo_details'
+  | 'document_url'
+  | 'location_lat'
+  | 'location_lng'
+>;
+
+const ECMR_COLUMNS =
+  'id, created_at, updated_at, approved_at, reference_number, truck_license_plate, trailer_license_plate, driver_name, status, cargo_details, document_url, location_lat, location_lng, signature_shipper, signature_carrier, signature_consignee';
+
+export function toEcmrInsert(
+  order: Pick<EcmrOrder, 'referenceNumber' | 'truckLicensePlate' | 'trailerLicensePlate' | 'driverName' | 'status' | 'cargoDetails' | 'locationStamp'>,
+  documentUrl: string | null,
+): EcmrInsert {
+  return {
+    document_url: documentUrl,
+    reference_number: order.referenceNumber,
+    truck_license_plate: order.truckLicensePlate,
+    trailer_license_plate: order.trailerLicensePlate,
+    driver_name: order.driverName,
+    status: order.status,
+    cargo_details: order.cargoDetails || null,
+    location_lat: order.locationStamp?.lat ?? null,
+    location_lng: order.locationStamp?.lng ?? null,
+  };
+}
+
+export function isEcmrRow(value: unknown): value is EcmrRow {
+  if (typeof value !== 'object' || value === null) return false;
+  const row = value as Partial<EcmrRow>;
+  return (
+    typeof row.id === 'string' &&
+    typeof row.created_at === 'string' &&
+    (row.updated_at === null || typeof row.updated_at === 'string') &&
+    (row.approved_at === null || typeof row.approved_at === 'string') &&
+    typeof row.reference_number === 'string' &&
+    typeof row.truck_license_plate === 'string' &&
+    typeof row.trailer_license_plate === 'string' &&
+    typeof row.driver_name === 'string' &&
+    isEcmrStatus(row.status)
+  );
+}
+
+export function mergeRowIntoOrder(row: EcmrRow, existing: EcmrOrder | undefined): EcmrOrder {
+  if (!existing) return rowToOrder(row);
+  const statusChanged = existing.status !== row.status;
+  const locationStamp = locationFromRow(row, existing.locationStamp);
+  return {
+    ...existing,
+    referenceNumber: row.reference_number,
+    truckLicensePlate: row.truck_license_plate,
+    trailerLicensePlate: row.trailer_license_plate,
+    driverName: row.driver_name,
+    status: row.status,
+    cargoDetails: row.cargo_details ?? '',
+    documentUrls: row.document_url ? [row.document_url] : [],
+    approvedAt: row.approved_at,
+    signatures: signaturesFromRow(row),
+    locationStamp,
+    history: statusChanged
+      ? [...existing.history, { status: row.status, at: row.updated_at ?? new Date().toISOString(), source: 'driver' }]
+      : existing.history,
+  };
+}
+
+export function rowToOrder(row: EcmrRow): EcmrOrder {
+  return {
+    id: row.id,
+    referenceNumber: row.reference_number,
+    truckLicensePlate: row.truck_license_plate,
+    trailerLicensePlate: row.trailer_license_plate,
+    driverName: row.driver_name,
+    status: row.status,
+    cargoDetails: row.cargo_details ?? '',
+    timestamp: row.created_at,
+    documentUrls: row.document_url ? [row.document_url] : [],
+    history: [{ status: row.status, at: row.created_at, source: 'driver' }],
+    approvedAt: row.approved_at,
+    signatures: signaturesFromRow(row),
+    locationStamp: locationFromRow(row, null),
+    fieldNotes: [],
+  };
+}
+
+export async function uploadEcmrPhoto(file: File): Promise<string> {
+  const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : file.type === 'application/pdf' ? 'pdf' : 'jpg';
+  const path = `${crypto.randomUUID()}.${extension}`;
+  const bucket = supabase.storage.from('ecmr-photos');
+  const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+  return bucket.getPublicUrl(path).data.publicUrl;
+}
+
+export async function insertEcmr(insert: EcmrInsert): Promise<EcmrRow> {
+  const { data, error } = await supabase.from('ecmrs').insert(insert).select(ECMR_COLUMNS).single();
+  if (error) throw error;
+  if (!isEcmrRow(data)) throw new Error('Unexpected e-CMR response');
+  return data;
+}
+
+export async function updateEcmrStatus(id: string, status: EcmrStatus): Promise<void> {
+  const { data, error } = await supabase
+    .from('ecmrs')
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .select('id');
+  if (error) throw error;
+  if (data.length === 0) throw new Error('e-CMR not found');
+}
+
+export async function saveEcmrSignature(id: string, signature: EcmrSignature, location: LocationStamp | null): Promise<EcmrRow> {
+  const { data, error } = await supabase.rpc('save_ecmr_signature', {
+    p_ecmr_id: id,
+    p_role: signature.role,
+    p_signature: signature,
+    p_location_lat: location?.lat ?? null,
+    p_location_lng: location?.lng ?? null,
+  });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!isEcmrRow(row)) throw new Error('Unexpected e-CMR signature response');
+  return row;
+}
+
+export async function approveEcmr(id: string): Promise<EcmrRow> {
+  const { data, error } = await supabase.rpc('approve_ecmr', { p_ecmr_id: id });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!isEcmrRow(row)) throw new Error('Unexpected e-CMR approval response');
+  return row;
+}
+
+export async function fetchEcmrs(): Promise<EcmrRow[]> {
+  const { data, error } = await supabase.from('ecmrs').select(ECMR_COLUMNS).order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).filter(isEcmrRow);
+}
+
+export function subscribeToEcmrs(onRow: (row: EcmrRow) => void, onError: () => void): RealtimeChannel {
+  return supabase
+    .channel('ecmrs-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ecmrs' }, (payload) => {
+      if (isEcmrRow(payload.new)) onRow(payload.new);
+    })
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') onError();
+    });
+}
+
+function signaturesFromRow(row: EcmrRow): EcmrSignature[] {
+  return [
+    parseStoredSignature(row.signature_shipper, 'shipper'),
+    parseStoredSignature(row.signature_carrier, 'carrier'),
+    parseStoredSignature(row.signature_consignee, 'consignee'),
+  ].filter((signature): signature is EcmrSignature => signature !== null);
+}
+
+function parseStoredSignature(value: string | null, role: SignatureRole): EcmrSignature | null {
+  if (!value) return null;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (typeof parsed !== 'object' || parsed === null) return null;
+    const candidate = parsed as Partial<EcmrSignature>;
+    if (candidate.role !== role || typeof candidate.signedAt !== 'string' || !isSignatureStrokeList(candidate.strokes)) return null;
+    return { role, signedAt: candidate.signedAt, strokes: candidate.strokes };
+  } catch {
+    return null;
+  }
+}
+
+function isSignatureStrokeList(value: unknown): value is SignatureStroke[] {
+  return Array.isArray(value) && value.length > 0 && value.every(isSignatureStroke);
+}
+
+function isSignatureStroke(value: unknown): value is SignatureStroke {
+  return Array.isArray(value) && value.length > 0 && value.every(isSignaturePoint);
+}
+
+function isSignaturePoint(value: unknown): value is SignaturePoint {
+  if (typeof value !== 'object' || value === null) return false;
+  const point = value as Partial<SignaturePoint>;
+  return typeof point.x === 'number' && typeof point.y === 'number';
+}
+
+function locationFromRow(row: EcmrRow, existing: LocationStamp | null): LocationStamp | null {
+  if (row.location_lat === null || row.location_lng === null) return null;
+  return {
+    lat: row.location_lat,
+    lng: row.location_lng,
+    city: existing?.city ?? '',
+    capturedAt: row.updated_at ?? row.created_at,
+  };
+}
