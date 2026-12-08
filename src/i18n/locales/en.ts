@@ -93,6 +93,7 @@ export const en = {
   'cmr.form.create': 'Create draft',
   'cmr.form.requiredFields': 'Internal reference and truck plate are required.',
   'cmr.audit.title': 'GPS & integrity audit trail',
+  'cmr.audit.hint': 'Driver GPS events with hash chain (after Milestone C).',
   'cmr.audit.empty': 'No GPS audit events for this consignment yet.',
   'cmr.audit.loadFailed': 'Audit trail could not be loaded.',
   'cmr.audit.ip': 'Client IP',

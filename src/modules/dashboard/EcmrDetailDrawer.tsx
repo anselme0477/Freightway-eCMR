@@ -147,6 +147,17 @@ export function EcmrDetailDrawer({
             </button>
           </section>
 
+          <section
+            id="gps-audit-trail"
+            className="space-y-3 rounded-xl border-2 border-ocean-200 bg-ocean-50/80 p-4 dark:border-ocean-800 dark:bg-ocean-950/40"
+          >
+            <p className="text-sm font-semibold uppercase tracking-wide text-ocean-800 dark:text-ocean-300">
+              {t('cmr.audit.title')}
+            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">{t('cmr.audit.hint')}</p>
+            <EcmrAuditTrail referenceNumber={order.referenceNumber} />
+          </section>
+
           <EcmrSignaturesPanel order={order} />
 
           <section className="space-y-3">
@@ -218,11 +229,6 @@ export function EcmrDetailDrawer({
             >
               {order.approvedAt ? t('dash.drawer.approvedAt', { time: formatTimestamp(order.approvedAt) }) : t('dash.drawer.approve')}
             </button>
-          </section>
-
-          <section className="space-y-3">
-            <p className={sectionTitleClass}>{t('cmr.audit.title')}</p>
-            <EcmrAuditTrail referenceNumber={order.referenceNumber} />
           </section>
 
           <section className="space-y-3">
