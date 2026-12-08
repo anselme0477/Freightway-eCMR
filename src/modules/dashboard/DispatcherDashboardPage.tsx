@@ -194,6 +194,7 @@ export function DispatcherDashboardPage() {
         flashedIds={flashedIds}
         selectedId={selectedId}
         onSelect={setSelectedId}
+        onCreateFirst={canDispatch ? () => setEditorOrder('new') : undefined}
       />
 
       {scannerOpen && <QrScannerModal onDetect={handleScanned} onClose={() => setScannerOpen(false)} />}

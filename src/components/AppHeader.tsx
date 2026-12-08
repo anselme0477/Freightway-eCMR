@@ -13,9 +13,9 @@ import { Moon, Sun } from 'lucide-react';
 type ModuleId = 'trips' | 'driver' | 'dashboard' | 'esg' | 'whistleblower';
 
 const MODULE_NAV: { id: ModuleId; labelKey: TranslationKey; icon: typeof Truck }[] = [
-  { id: 'trips', labelKey: 'nav.trips', icon: Truck },
-  { id: 'driver', labelKey: 'driver.title', icon: Smartphone },
   { id: 'dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+  { id: 'driver', labelKey: 'driver.title', icon: Smartphone },
+  { id: 'trips', labelKey: 'nav.trips', icon: Truck },
   { id: 'esg', labelKey: 'nav.esg', icon: BarChart3 },
   { id: 'whistleblower', labelKey: 'nav.whistleblower', icon: Shield },
 ];
@@ -35,7 +35,8 @@ export function AppHeader() {
       MODULE_NAV.map((item) => ({
         ...item,
         allowed: isModuleAllowed(item.id, plan),
-        active: route === item.id,
+        active:
+          item.id === 'driver' ? route === 'driver' || route === 'driver/sign' : route === item.id,
       })),
     [route, plan],
   );

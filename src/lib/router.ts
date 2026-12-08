@@ -11,8 +11,9 @@ function parseHash(): Route {
   if (hash === 'whistleblower') return 'whistleblower';
   if (hash === 'settings') return 'settings';
   if (hash === 'super-admin') return 'super-admin';
+  if (hash === 'trips') return 'trips';
   if (hash === 'report') return 'report';
-  return 'trips';
+  return 'dashboard';
 }
 
 export function useRouter() {

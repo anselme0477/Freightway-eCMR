@@ -11,9 +11,10 @@ type EcmrFeedProps = {
   flashedIds: ReadonlySet<string>;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onCreateFirst?: () => void;
 };
 
-export function EcmrFeed({ orders, loading, flashedIds, selectedId, onSelect }: EcmrFeedProps) {
+export function EcmrFeed({ orders, loading, flashedIds, selectedId, onSelect, onCreateFirst }: EcmrFeedProps) {
   const { t } = useI18n();
 
   if (loading) {
@@ -26,9 +27,19 @@ export function EcmrFeed({ orders, loading, flashedIds, selectedId, onSelect }: 
 
   if (orders.length === 0) {
     return (
-      <p className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-        {t('dash.empty')}
-      </p>
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+        <p className="text-sm text-slate-600 dark:text-slate-400">{t('dash.empty')}</p>
+        <p className="mt-2 text-xs text-slate-500">{t('dash.emptyHint')}</p>
+        {onCreateFirst && (
+          <button
+            type="button"
+            onClick={onCreateFirst}
+            className="mt-4 rounded-lg bg-ocean-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ocean-700"
+          >
+            {t('dash.emptyCta')}
+          </button>
+        )}
+      </div>
     );
   }
 

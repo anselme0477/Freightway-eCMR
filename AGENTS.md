@@ -77,7 +77,8 @@ supabase/migrations/      # Schema: tenants, trips, ecmrs, whistleblower, audit,
 
 | Hash | Page | Plan |
 |------|------|------|
-| `#` / trips | Trips | all |
+| `#` / (empty) | Dispatcher dashboard | all |
+| `#trips` | Tank trips (demo) | all |
 | `#driver` | Driver | plus+ (trial included) |
 | `#driver/sign` | Sign | plus+ |
 | `#dashboard` | Dispatcher dashboard | all |

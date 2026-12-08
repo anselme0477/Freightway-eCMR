@@ -11,7 +11,7 @@ export function SettingsPage() {
   const [tab, setTab] = useState<SettingsTab>('archive');
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <nav className="flex gap-2 border-b border-slate-200 dark:border-slate-800">
         <TabButton active={tab === 'archive'} onClick={() => setTab('archive')} label={t('archive.settings.nav')} />
         <TabButton active={tab === 'billing'} onClick={() => setTab('billing')} label={t('billing.settings.nav')} />

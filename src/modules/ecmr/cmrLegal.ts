@@ -42,6 +42,8 @@ export type CmrLegalData = {
   europalletsExchanged: string;
   europalletsOpenBalance: string;
   clientReference: string;
+  /** Optional planned route distance (km) for carbon reporting */
+  routeDistanceKm: string;
 };
 
 export const EMPTY_PARTY: CmrParty = {
@@ -87,6 +89,7 @@ export function emptyLegalData(): CmrLegalData {
     europalletsExchanged: '',
     europalletsOpenBalance: '',
     clientReference: '',
+    routeDistanceKm: '',
   };
 }
 
@@ -159,6 +162,7 @@ export function parseLegalData(value: unknown): CmrLegalData {
     europalletsExchanged: str('europalletsExchanged', ''),
     europalletsOpenBalance: str('europalletsOpenBalance', ''),
     clientReference: str('clientReference', ''),
+    routeDistanceKm: str('routeDistanceKm', ''),
   };
 }
 

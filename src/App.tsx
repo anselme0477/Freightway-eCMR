@@ -17,6 +17,7 @@ import { parsePublicTrackHash, parsePublicVerifyHash } from './modules/public/pu
 import { SettingsPage } from './modules/settings/SettingsPage';
 import { SuperAdminPage } from './modules/superadmin/SuperAdminPage';
 import { useSuperAdmin } from './lib/useSuperAdmin';
+import { LockedPlanModule } from './components/LockedPlanModule';
 import { Lock } from 'lucide-react';
 
 export default function App() {
@@ -72,27 +73,28 @@ export default function App() {
   const renderPage = () => {
     switch (route) {
       case 'driver':
-        if (!isModuleAllowed('driver', plan)) return <LockedModule />;
+        if (!isModuleAllowed('driver', plan)) return <LockedPlanModule module="driver" />;
         return <DriverPage />;
       case 'driver/sign':
-        if (!isModuleAllowed('driver', plan)) return <LockedModule />;
+        if (!isModuleAllowed('driver', plan)) return <LockedPlanModule module="driver" />;
         return <SignPage />;
       case 'dashboard':
         return <DispatcherDashboardPage />;
       case 'esg':
-        if (!isModuleAllowed('esg', plan)) return <LockedModule />;
+        if (!isModuleAllowed('esg', plan)) return <LockedPlanModule module="esg" />;
         return <EsgPage />;
       case 'whistleblower':
-        if (!isModuleAllowed('whistleblower', plan)) return <LockedModule />;
+        if (!isModuleAllowed('whistleblower', plan)) return <LockedPlanModule module="whistleblower" />;
         return <WbPage />;
+      case 'trips':
+        return <TripsPage />;
       case 'settings':
         return <SettingsPage />;
       case 'super-admin':
         if (!isSuperAdmin) return <LockedModule messageKey="superadmin.denied" />;
         return <SuperAdminPage />;
-      case 'trips':
       default:
-        return <TripsPage />;
+        return <DispatcherDashboardPage />;
     }
   };
 

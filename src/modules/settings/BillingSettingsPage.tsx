@@ -70,6 +70,9 @@ export function BillingSettingsPage() {
 
   return (
     <div className="space-y-6">
+      <p className="text-xs text-slate-500">
+        {t('billing.settings.planActiveHint', { plan: t(`plan.${plan}` as 'plan.plus') })}
+      </p>
       <PlanPricingCards currentPlan={plan} canManagePlan={canSave} />
       {usage && (
         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">

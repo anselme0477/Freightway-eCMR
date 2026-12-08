@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { useRouter } from '../../lib/router';
 import { CreateTripModal } from './CreateTripModal';
 import { WAIT_ALERT_MINUTES, getLastMilestone, getWaitingMinutes } from './tripMetrics';
 import { loadTrips, saveTrips } from './tripStorage';
@@ -10,6 +11,7 @@ const CLOCK_TICK_MS = 30_000;
 
 export function TripsPage() {
   const { t } = useI18n();
+  const { navigate } = useRouter();
   const [trips, setTrips] = useState<Trip[]>(loadTrips);
   const [creating, setCreating] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -37,6 +39,16 @@ export function TripsPage() {
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300 sm:flex-row sm:items-center sm:justify-between">
+        <p>{t('trips.demoBanner')}</p>
+        <button
+          type="button"
+          onClick={() => navigate('dashboard')}
+          className="shrink-0 rounded-lg bg-ocean-600 px-3 py-2 text-xs font-semibold text-white hover:bg-ocean-700"
+        >
+          {t('trips.goDashboard')}
+        </button>
+      </div>
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">{t('trips.title')}</h1>

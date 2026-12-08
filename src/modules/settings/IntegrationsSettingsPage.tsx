@@ -62,6 +62,8 @@ export function IntegrationsSettingsPage() {
         </p>
       )}
 
+      <p className="text-xs text-slate-500">{t('integrations.settings.dashboardHint')}</p>
+
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <label className="flex items-center gap-2 text-sm font-medium">
           <input
