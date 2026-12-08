@@ -6,7 +6,9 @@ import { useEcmrStore } from '../ecmr/EcmrStore';
 import { captureLocation } from '../ecmr/geo';
 import { insertEcmrAuditLog } from '../ecmr/ecmrAudit';
 import { queueAuditLog } from '../ecmr/auditQueue';
+import { enqueueSignature } from '../ecmr/pendingSignatures';
 import { saveEcmrSignature } from '../ecmr/ecmrRemote';
+import { useDriverConnectivity } from './useDriverConnectivity';
 import { EMPTY_FIELD_NOTE_DRAFT, buildFieldNote, type FieldNoteDraft } from '../ecmr/fieldNotes';
 import { ROLE_LABEL_KEY, findSignature } from '../ecmr/signatures';
 import { SIGNATURE_ROLES, type EcmrOrder, type SignatureRole, type SignatureStroke } from '../ecmr/types';
@@ -23,7 +25,9 @@ type SignOrderFlowProps = {
 export function SignOrderFlow({ order, role }: SignOrderFlowProps) {
   const { t } = useI18n();
   const { tenant } = useTenant();
+  const { effectiveOffline, browserOnline } = useDriverConnectivity();
   const { addSignature } = useEcmrStore();
+  const [queued, setQueued] = useState(false);
   const [strokes, setStrokes] = useState<SignatureStroke[]>([]);
   const [capturing, setCapturing] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -42,6 +46,14 @@ export function SignOrderFlow({ order, role }: SignOrderFlowProps) {
     const signature = { role, strokes, signedAt };
     const note = buildFieldNote(role, fieldNote, signedAt);
     try {
+      if (effectiveOffline) {
+        if (!tenant) throw new Error('tenant');
+        enqueueSignature(tenant.id, order, signature, location);
+        addSignature(order.id, signature, location, note);
+        setQueued(true);
+        if (!geo.ok) setGeoError(true);
+        return;
+      }
       await saveEcmrSignature(order.id, signature, location);
       addSignature(order.id, signature, location, note);
       const auditBase = tenant
@@ -64,7 +76,13 @@ export function SignOrderFlow({ order, role }: SignOrderFlowProps) {
       }
       if (!geo.ok) setGeoError(true);
     } catch {
-      setSaveError(true);
+      if (tenant && !browserOnline) {
+        enqueueSignature(tenant.id, order, signature, location);
+        addSignature(order.id, signature, location, note);
+        setQueued(true);
+      } else {
+        setSaveError(true);
+      }
       if (!geo.ok) setGeoError(true);
     } finally {
       setCapturing(false);
@@ -109,11 +127,16 @@ export function SignOrderFlow({ order, role }: SignOrderFlowProps) {
         <button
           type="button"
           disabled={strokes.length === 0 || capturing}
-          onClick={confirm}
+          onClick={() => void confirm()}
           className="w-full rounded-lg bg-ocean-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-ocean-700 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 dark:focus:ring-offset-slate-900 dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
         >
           {t('sign.pad.confirm')}
         </button>
+        {queued && (
+          <p role="status" className="text-sm font-medium text-amber-800 dark:text-amber-400">
+            {t('driver.sign.queuedOffline')}
+          </p>
+        )}
         {saveError && (
           <p role="alert" className="text-sm font-medium text-danger-700 dark:text-danger-300">
             {t('common.connectionError')}

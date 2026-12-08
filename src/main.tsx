@@ -9,6 +9,10 @@ import { AuthProvider } from './lib/AuthProvider';
 import { EcmrStoreProvider } from './modules/ecmr/EcmrStore';
 import { TenantProvider } from './lib/useTenant';
 
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>

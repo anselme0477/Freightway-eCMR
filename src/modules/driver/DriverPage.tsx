@@ -1,21 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useTenant } from '../../lib/useTenant';
 import { useEcmrStore } from '../ecmr/EcmrStore';
 import { createEcmrOrder } from '../ecmr/createOrder';
-import { clearOfflineQueue, readOfflineQueue, writeOfflineQueue } from '../ecmr/offlineQueue';
 import { captureLocation } from '../ecmr/geo';
 import { insertEcmrAuditLog } from '../ecmr/ecmrAudit';
-import { flushAuditQueue, queueAuditLog, useAuditQueueSync } from '../ecmr/auditQueue';
+import { queueAuditLog, useAuditQueueSync } from '../ecmr/auditQueue';
+import { syncDriverOutbox, pendingOutboxCounts } from '../ecmr/driverSync';
 import { insertEcmr, toEcmrInsert, uploadEcmrPhoto } from '../ecmr/ecmrRemote';
+import { enqueueSubmission, photoFileToStored } from '../ecmr/pendingSubmissions';
 import { buildFieldNote, type FieldNoteDraft } from '../ecmr/fieldNotes';
 import type { EcmrOrder, NewEcmrInput } from '../ecmr/types';
 import { ArrivalCheckIn } from './ArrivalCheckIn';
+import { DriverOutboxPanel } from './DriverOutboxPanel';
 import { EcmrSubmitForm } from './EcmrSubmitForm';
 import { GeoIndicator } from './GeoIndicator';
 import { OfflineBanner, OfflineModeToggle } from './OfflineControls';
 import { SubmissionSuccess } from './SubmissionSuccess';
-
+import { useDriverConnectivity } from './useDriverConnectivity';
 
 type Phase =
   | { kind: 'form' }
@@ -23,21 +25,50 @@ type Phase =
   | { kind: 'error'; order: EcmrOrder; photo: File | null }
   | { kind: 'success'; order: EcmrOrder; offline: boolean };
 
-const SYNC_NOTICE_MS = 4000;
+const SYNC_NOTICE_MS = 5000;
 
 export function DriverPage() {
   const { t } = useI18n();
   const { tenant } = useTenant();
   const { addOrder, ingestOrders, orders } = useEcmrStore();
+  const { browserOnline, simulateOffline, setSimulateOffline, effectiveOffline } = useDriverConnectivity();
   const [phase, setPhase] = useState<Phase>({ kind: 'form' });
-  const [offline, setOffline] = useState(false);
-  const [queuedCount, setQueuedCount] = useState(() => readOfflineQueue().length);
+  const [outboxCount, setOutboxCount] = useState(() => pendingOutboxCounts().submissions);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
-  const handleAuditSynced = useCallback((flushed: number) => {
-    setSyncNotice(t('driver.audit.synced', { n: flushed }));
-  }, [t]);
+  const refreshOutboxCount = useCallback(() => {
+    setOutboxCount(pendingOutboxCounts().submissions);
+  }, []);
+
+  const runSync = useCallback(async () => {
+    if (!tenant || !browserOnline) return;
+    setSyncing(true);
+    try {
+      const result = await syncDriverOutbox(tenant.id);
+      if (result.syncedOrders.length > 0) {
+        ingestOrders(result.syncedOrders);
+      }
+      refreshOutboxCount();
+      const total =
+        result.submissionsSynced + result.signaturesSynced + result.auditsSynced;
+      if (total > 0) {
+        setSyncNotice(t('driver.sync.done', { n: total }));
+      } else if (result.submissionsFailed + result.signaturesFailed > 0) {
+        setSyncNotice(t('driver.sync.partial'));
+      }
+    } finally {
+      setSyncing(false);
+    }
+  }, [tenant, browserOnline, ingestOrders, refreshOutboxCount, t]);
+
+  const handleAuditSynced = useCallback(
+    (flushed: number) => {
+      if (flushed > 0) setSyncNotice(t('driver.audit.synced', { n: flushed }));
+    },
+    [t],
+  );
   useAuditQueueSync(handleAuditSynced);
 
   useEffect(() => {
@@ -46,17 +77,27 @@ export function DriverPage() {
     return () => window.clearTimeout(timer);
   }, [syncNotice]);
 
-  const handleOfflineChange = (next: boolean) => {
-    setOffline(next);
-    if (next) return;
+  const wasOnlineRef = useRef(browserOnline);
+  const didInitialSyncRef = useRef(false);
+  useEffect(() => {
+    if (!tenant) return;
+    const cameOnline = browserOnline && !wasOnlineRef.current;
+    wasOnlineRef.current = browserOnline;
+    if (!browserOnline) return;
+    if (cameOnline) {
+      void runSync();
+      return;
+    }
+    if (!didInitialSyncRef.current) {
+      didInitialSyncRef.current = true;
+      const pending = pendingOutboxCounts();
+      if (pending.submissions + pending.signatures > 0) void runSync();
+    }
+  }, [browserOnline, tenant, runSync]);
 
-    void flushAuditQueue();
-    const queued = readOfflineQueue();
-    if (queued.length === 0) return;
-    ingestOrders(queued);
-    clearOfflineQueue();
-    setQueuedCount(0);
-    setSyncNotice(t('driver.offline.synced', { n: queued.length }));
+  const handleSimulateChange = (next: boolean) => {
+    setSimulateOffline(next);
+    if (!next && browserOnline) void runSync();
   };
 
   const handleSubmit = async (input: NewEcmrInput, noteDraft: FieldNoteDraft, photo: File | null) => {
@@ -77,14 +118,18 @@ export function DriverPage() {
         accuracyM: geo.accuracyM,
         capturedAt: geo.stamp.capturedAt,
       };
-      insertEcmrAuditLog(auditEntry).catch(() => {
+      if (effectiveOffline) {
         queueAuditLog(auditEntry);
-      });
+      } else {
+        insertEcmrAuditLog(auditEntry).catch(() => {
+          queueAuditLog(auditEntry);
+        });
+      }
     }
-    if (offline) {
-      const queue = [...readOfflineQueue(), order];
-      writeOfflineQueue(queue);
-      setQueuedCount(queue.length);
+    if (effectiveOffline) {
+      const storedPhoto = photo ? await photoFileToStored(photo).catch(() => null) : null;
+      enqueueSubmission(order, storedPhoto);
+      refreshOutboxCount();
       setPhase({ kind: 'success', order, offline: true });
       return;
     }
@@ -101,6 +146,13 @@ export function DriverPage() {
       addOrder(saved);
       setPhase({ kind: 'success', order: saved, offline: false });
     } catch {
+      if (!browserOnline) {
+        const storedPhoto = photo ? await photoFileToStored(photo).catch(() => null) : null;
+        enqueueSubmission(order, storedPhoto);
+        refreshOutboxCount();
+        setPhase({ kind: 'success', order, offline: true });
+        return;
+      }
       setPhase({ kind: 'error', order, photo });
     }
   };
@@ -119,11 +171,13 @@ export function DriverPage() {
         </a>
       </header>
 
-      {offline && <OfflineBanner queuedCount={queuedCount} />}
+      {(effectiveOffline || outboxCount > 0) && <OfflineBanner queuedCount={outboxCount} />}
+
+      <DriverOutboxPanel browserOnline={browserOnline} syncing={syncing} onSync={() => void runSync()} />
 
       {phase.kind === 'form' && (
         <>
-          <OfflineModeToggle checked={offline} onChange={handleOfflineChange} />
+          <OfflineModeToggle checked={simulateOffline} onChange={handleSimulateChange} />
           {locating && <GeoIndicator location={null} pending />}
           <ArrivalCheckIn orders={orders} />
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">

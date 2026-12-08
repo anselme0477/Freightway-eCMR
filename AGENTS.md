@@ -112,7 +112,7 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 | **A** | Auth, tenant RLS, `YYYY-NNNNN` numbering, immutability | **Done** (see `docs/MILESTONE_A.md`) |
 | **B** | CMR boxes 1–24, dispatcher create/duplicate | **Done** (see `docs/MILESTONE_B.md`) |
 | **C** | Audit hash/IP, PDF v2 bilingual | **Done** (see `docs/MILESTONE_C.md`) |
-| **D** | Driver offline hardening → Android | Planned |
+| **D** | Driver offline hardening → Android | **Done** (see `docs/MILESTONE_D.md`) |
 | **E** | `/track`, `/verify`, public pages | Planned |
 | **F** | BYO storage, GDPR staging TTL | Planned |
 | **G** | UBL/Peppol, billing tiers | Planned |
@@ -120,8 +120,8 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 
 ### Next (fill in with owner — edit this list each sprint)
 
-- [ ] Run Milestone C migration on Supabase (`docs/MILESTONE_C.md`)
-- [ ] Milestone D: driver offline hardening → Android
+- [ ] Smoke-test driver outbox sync + PWA install on Android Chrome
+- [ ] Milestone E: `/track`, `/verify` public pages
 
 ## Conventions for AI edits
 
