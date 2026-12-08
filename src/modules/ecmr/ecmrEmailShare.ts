@@ -1,3 +1,4 @@
+import { computeEcmrExportHash } from './ecmrDocumentHash';
 import { createEcmrPdf, ecmrPdfFileName } from './ecmrPdf';
 import type { EcmrOrder } from './types';
 
@@ -26,7 +27,8 @@ export async function shareEcmrPdfByEmail(
   toEmail: string,
   role: EmailRecipientRole,
 ): Promise<EmailShareResult> {
-  const doc = createEcmrPdf(order);
+  const exportHash = await computeEcmrExportHash(order);
+  const doc = createEcmrPdf(order, exportHash);
   const fileName = ecmrPdfFileName(order);
   const blob = doc.output('blob');
   const subject = `e-CMR ${order.referenceNumber}`;

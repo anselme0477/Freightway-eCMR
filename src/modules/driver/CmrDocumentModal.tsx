@@ -100,7 +100,7 @@ export function CmrDocumentModal({ order, onClose }: CmrDocumentModalProps) {
           <div className="grid gap-3 sm:grid-cols-2">
             <button
               type="button"
-              onClick={() => downloadEcmrPdf(order)}
+              onClick={() => void downloadEcmrPdf(order)}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-ocean-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ocean-700 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
             >
               <Download className="h-4 w-4" aria-hidden="true" />

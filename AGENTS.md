@@ -110,8 +110,8 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 | Milestone | Focus | Status |
 |-----------|--------|--------|
 | **A** | Auth, tenant RLS, `YYYY-NNNNN` numbering, immutability | **Done** (see `docs/MILESTONE_A.md`) |
-| **B** | CMR boxes 1–24, dispatcher create/duplicate | **In progress** (see `docs/MILESTONE_B.md`) |
-| **C** | Audit hash/IP, PDF v2 bilingual | Planned |
+| **B** | CMR boxes 1–24, dispatcher create/duplicate | **Done** (see `docs/MILESTONE_B.md`) |
+| **C** | Audit hash/IP, PDF v2 bilingual | **Done** (see `docs/MILESTONE_C.md`) |
 | **D** | Driver offline hardening → Android | Planned |
 | **E** | `/track`, `/verify`, public pages | Planned |
 | **F** | BYO storage, GDPR staging TTL | Planned |
@@ -120,8 +120,8 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 
 ### Next (fill in with owner — edit this list each sprint)
 
-- [ ] Apply Milestone A migration on Supabase + link first owner user
-- [ ] Confirm sign-in → driver submit → dispatcher issue official number → signatures
+- [ ] Run Milestone C migration on Supabase (`docs/MILESTONE_C.md`)
+- [ ] Milestone D: driver offline hardening → Android
 
 ## Conventions for AI edits
 
