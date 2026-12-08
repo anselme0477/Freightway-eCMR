@@ -5,6 +5,14 @@ import type { VehicleType } from '../trips/types';
 
 export const ESG_COMPLETED_STATUSES = new Set(['Completed', 'Signed', 'Unloaded']);
 
+export const ESG_PREVIEW_STATUSES = new Set([
+  'Loading',
+  'In Transit',
+  'Loaded',
+  'Unloading',
+  'Discrepancy',
+]);
+
 export const DEFAULT_ROUTE_KM_WHEN_MISSING = 100;
 
 export type EsgEcmrRow = {
@@ -35,9 +43,7 @@ export function distanceKmFromLegal(raw: unknown): { km: number; estimated: bool
   return { km: DEFAULT_ROUTE_KM_WHEN_MISSING, estimated: true };
 }
 
-export function ecmrRowToEsg(row: EcmrRow): EsgEcmrRow | null {
-  if (!ESG_COMPLETED_STATUSES.has(row.status)) return null;
-
+function rowToEsgCore(row: EcmrRow): EsgEcmrRow {
   const legal = parseLegalData(row.legal_data);
   const { km, estimated } = distanceKmFromLegal(row.legal_data);
   const vehicleType = inferVehicleType(row.truck_license_plate, row.trailer_license_plate);
@@ -59,6 +65,25 @@ export function ecmrRowToEsg(row: EcmrRow): EsgEcmrRow | null {
     completedAt,
     month: completedAt.slice(0, 7),
   };
+}
+
+export function ecmrRowToEsg(row: EcmrRow): EsgEcmrRow | null {
+  if (!ESG_COMPLETED_STATUSES.has(row.status)) return null;
+  return rowToEsgCore(row);
+}
+
+export function ecmrRowToEsgPreview(row: EcmrRow): EsgEcmrRow | null {
+  if (ESG_COMPLETED_STATUSES.has(row.status) || row.status === 'Draft' || row.status === 'Planned') return null;
+  if (!ESG_PREVIEW_STATUSES.has(row.status)) return null;
+  return rowToEsgCore(row);
+}
+
+export function countEcmrsByStatus(rows: EcmrRow[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const row of rows) {
+    counts[row.status] = (counts[row.status] ?? 0) + 1;
+  }
+  return counts;
 }
 
 export function filterEsgByYear(rows: EsgEcmrRow[], year: number): EsgEcmrRow[] {

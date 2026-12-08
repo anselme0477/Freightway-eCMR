@@ -11,7 +11,13 @@ import {
 } from '../ecmr/cmrLegal';
 import { normalizePlate } from '../ecmr/format';
 import { assertCanCreateEcmr } from '../billing/ecmrUsageGate';
-import { insertEcmr, mergeRowIntoOrder, toEcmrInsert, updateEcmrDraft } from '../ecmr/ecmrRemote';
+import {
+  insertEcmr,
+  isRemoteEcmrId,
+  mergeRowIntoOrder,
+  toEcmrInsert,
+  updateEcmrDraft,
+} from '../ecmr/ecmrRemote';
 import { fetchPartyAddresses, savePartyAddress, type PartyRole } from '../ecmr/partyAddressBook';
 import { ECMR_STATUSES, type EcmrOrder, type EcmrStatus } from '../ecmr/types';
 import { STATUS_LABEL_KEY } from '../ecmr/status';
@@ -21,7 +27,7 @@ import type { TransportOrderDraft } from '../import/parseTransportOrder';
 type CreateCmrModalProps = {
   editOrder: EcmrOrder | null;
   onClose: () => void;
-  onSaved: (order: EcmrOrder) => void;
+  onSaved: (order: EcmrOrder, meta?: { replacedLocalId?: string }) => void;
 };
 
 const inputClass =
@@ -128,35 +134,37 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
     setError(null);
     const syncedLegal = syncLegalFromLegacyOrder(legal, cargoDetails.trim(), driverName.trim());
     try {
-      if (isEdit && editOrder) {
-        const row = await updateEcmrDraft(editOrder.id, {
-          referenceNumber: referenceNumber.trim(),
-          truckLicensePlate: normalizePlate(truckPlate),
-          trailerLicensePlate: normalizePlate(trailerPlate),
-          driverName: driverName.trim(),
-          cargoDetails: cargoDetails.trim(),
-          status,
-          legalData: syncedLegal,
-        });
+      const draftFields = {
+        referenceNumber: referenceNumber.trim(),
+        truckLicensePlate: normalizePlate(truckPlate),
+        trailerLicensePlate: normalizePlate(trailerPlate),
+        driverName: driverName.trim(),
+        cargoDetails: cargoDetails.trim(),
+        status,
+        legalData: syncedLegal,
+      };
+
+      if (isEdit && editOrder && isRemoteEcmrId(editOrder.id)) {
+        const row = await updateEcmrDraft(editOrder.id, draftFields);
         onSaved(mergeRowIntoOrder(row, editOrder));
       } else {
         const order = createEcmrOrder(
           {
-            referenceNumber: referenceNumber.trim(),
-            truckLicensePlate: normalizePlate(truckPlate),
-            trailerLicensePlate: normalizePlate(trailerPlate),
-            driverName: driverName.trim(),
-            cargoDetails: cargoDetails.trim(),
-            status,
-            documentUrls: [],
-            legalData: syncedLegal,
+            ...draftFields,
+            documentUrls: editOrder?.documentUrls ?? [],
           },
-          null,
+          editOrder?.locationStamp ?? null,
           null,
         );
         await assertCanCreateEcmr();
-        const row = await insertEcmr(toEcmrInsert(tenant.id, order, null));
-        onSaved({ ...order, id: row.id });
+        const documentUrl = editOrder?.documentUrls?.[0] ?? null;
+        const row = await insertEcmr(toEcmrInsert(tenant.id, order, documentUrl));
+        const saved = mergeRowIntoOrder(row, editOrder ?? order);
+        if (editOrder && !isRemoteEcmrId(editOrder.id)) {
+          onSaved(saved, { replacedLocalId: editOrder.id });
+        } else {
+          onSaved(saved);
+        }
       }
       onClose();
     } catch (cause) {
@@ -246,6 +254,12 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
             <div className="grid gap-3">
               <Field label={t('cmr.form.box3')} value={legal.box3PlaceOfDelivery} onChange={(v) => setLegal({ ...legal, box3PlaceOfDelivery: v })} />
               <Field label={t('cmr.form.box4')} value={legal.box4PlaceAndDateTakingOver} onChange={(v) => setLegal({ ...legal, box4PlaceAndDateTakingOver: v })} />
+              <Field
+                label={t('cmr.form.routeDistanceKm')}
+                value={legal.routeDistanceKm}
+                onChange={(v) => setLegal({ ...legal, routeDistanceKm: v })}
+              />
+              <p className="text-xs text-slate-500">{t('cmr.form.routeDistanceKmHint')}</p>
               <Field label={t('cmr.form.box21')} value={legal.box21EstablishedIn} onChange={(v) => setLegal({ ...legal, box21EstablishedIn: v })} />
               <Field label={t('cmr.form.box5')} value={legal.box5AttachedDocuments} onChange={(v) => setLegal({ ...legal, box5AttachedDocuments: v })} />
             </div>

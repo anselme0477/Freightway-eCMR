@@ -55,6 +55,13 @@ export type EcmrInsert = Pick<
 const ECMR_COLUMNS =
   'id, tenant_id, created_at, updated_at, approved_at, official_cmr_number, activated_at, immutable_at, reference_number, truck_license_plate, trailer_license_plate, driver_name, status, cargo_details, document_url, location_lat, location_lng, signature_shipper, signature_carrier, signature_consignee, legal_data';
 
+const REMOTE_ECMR_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True when the id is a Postgres row id (not local demo / client-only ids like `seed-ecmr-5`). */
+export function isRemoteEcmrId(id: string): boolean {
+  return REMOTE_ECMR_ID.test(id);
+}
+
 export function toEcmrInsert(
   tenantId: string,
   order: Pick<

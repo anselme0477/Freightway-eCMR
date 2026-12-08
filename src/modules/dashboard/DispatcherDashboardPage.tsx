@@ -21,7 +21,7 @@ import { QrScannerModal } from './QrScannerModal';
 export function DispatcherDashboardPage() {
   const { t } = useI18n();
   const { role } = useTenant();
-  const { orders, changeStatus, ingestOrders, addOrder } = useEcmrStore();
+  const { orders, changeStatus, ingestOrders, addOrder, replaceOrders } = useEcmrStore();
   const { status: syncStatus, retry, flashedIds } = useLiveEcmrs();
   const [saveError, setSaveError] = useState(false);
   const [filters, setFilters] = useState<EcmrFilters>(EMPTY_FILTERS);
@@ -217,8 +217,15 @@ export function DispatcherDashboardPage() {
         <CreateCmrModal
           editOrder={editorOrder === 'new' ? null : editorOrder}
           onClose={() => setEditorOrder(null)}
-          onSaved={(order) => {
-            ingestOrders([order]);
+          onSaved={(order, meta) => {
+            if (meta?.replacedLocalId) {
+              replaceOrders([
+                order,
+                ...orders.filter((item) => item.id !== meta.replacedLocalId && item.id !== order.id),
+              ]);
+            } else {
+              ingestOrders([order]);
+            }
             setSelectedId(order.id);
           }}
         />
