@@ -1,0 +1,119 @@
+# FreightWay eCMR — agent guide
+
+This file is the shared memory for humans and AI working on this repo. Update **Done** / **Next** when priorities change.
+
+## Product
+
+FreightWay CMR is a multi-module freight / eCMR web app: trips, driver signing flow, dispatcher dashboard, ESG reporting, and whistleblower reporting. Data is backed by **Supabase**; the UI talks to Postgres via the Supabase JS client and realtime where configured.
+
+## Stack
+
+| Layer | Choice |
+|--------|--------|
+| UI | React 18, TypeScript, Tailwind CSS |
+| Build | Vite 5 (`npm run build` → `dist/`) |
+| Backend | Supabase (Auth RLS, RPC, storage, migrations in `supabase/migrations/`) |
+| i18n | `src/i18n/locales/*` (en, fr, de, nl, …) |
+| PDF / QR | jspdf, qrcode, jsqr |
+
+## Deploy & source of truth
+
+| Environment | Role |
+|-------------|------|
+| **GitHub** `anselme0477/Freightway-eCMR`, branch **`main`** | Source of truth for code |
+| **Vercel** project `freightway-e-cmr` | Builds from GitHub on push; output `dist` |
+| **Supabase** | Database + storage; secrets via env vars |
+
+### Environment variables (never commit values)
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+Set on **Vercel** (production) and locally in **`.env.local`** for `npm run dev`.
+
+### Release ritual (before anything goes live)
+
+1. `git pull` — match GitHub `main`
+2. `git status` — know uncommitted work
+3. `npm ci` then `npm run build` — must pass before push
+4. User explicitly says **push** / **go live**
+5. `git push origin main`
+6. Confirm Vercel deployment **Ready** and commit matches GitHub
+
+Do **not** push unless the user asks.
+
+## Local commands
+
+```bash
+npm ci
+npm run dev      # http://localhost:5173
+npm run build    # production build to dist/
+npm run preview  # serve dist locally
+```
+
+## App structure
+
+```
+src/
+  App.tsx                 # Hash routes + plan gating
+  lib/
+    supabase.ts           # Supabase client (VITE_* env)
+    router.ts             # Hash-based routes
+    useTenant.tsx         # Tenant + plan from Supabase
+    theme.ts, emissions.ts
+  components/AppHeader.tsx
+  modules/
+    trips/                # Default route — trip list / creation
+    driver/               # Driver eCMR submit, sign, offline, share
+    ecmr/                 # Core eCMR domain (store, PDF, QR, remote sync, audit)
+    dashboard/            # Dispatcher KPIs, feed, notifications, QR scan
+    esg/                  # ESG module (plan-gated)
+    whistleblower/        # WB setup, inbox, public #report?slug=...
+  i18n/
+supabase/migrations/      # Schema: tenants, trips, ecmrs, whistleblower, audit, storage
+```
+
+## Routing (hash)
+
+| Hash | Page | Plan |
+|------|------|------|
+| `#` / trips | Trips | all |
+| `#driver` | Driver | starter+ |
+| `#driver/sign` | Sign | starter+ |
+| `#dashboard` | Dispatcher dashboard | all |
+| `#esg` | ESG | professional, enterprise |
+| `#whistleblower` | Whistleblower admin | enterprise |
+| `#report?slug=…` | Public whistleblower report | ungated |
+
+Plans: `starter` | `professional` | `enterprise` — loaded from `tenants` via `TenantProvider` (`set_plan` RPC). Module locks in `isModuleAllowed()` in `useTenant.tsx`.
+
+**Note:** Demo tenant id is fixed in `useTenant.tsx` (`TENANT_ID`). Multi-tenant auth may need product work later.
+
+## Supabase
+
+Migrations define tenants/trips, `ecmrs` + realtime, signatures, photos bucket, email contacts/log, audit logs, whistleblower tables/RPCs, and RLS restrictions.
+
+Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and dashboard hooks such as `useLiveEcmrs.ts`.
+
+## Status
+
+### Done (baseline in repo)
+
+- [x] Vite + React app with trips, driver, dashboard, ESG, whistleblower modules
+- [x] Supabase client + migrations in repo
+- [x] i18n, dark theme, plan-based module gating
+- [x] eCMR: signatures, PDF, QR, email share, offline queue patterns, dispatcher feed/KPIs
+- [x] Production build verified (`tsc -b && vite build`)
+
+### Next (fill in with owner — edit this list each sprint)
+
+- [ ] _Add your top priority here_
+- [ ] _Example: real multi-tenant login instead of fixed TENANT_ID_
+- [ ] _Example: `.env.local` + document any missing Vercel env parity_
+
+## Conventions for AI edits
+
+- Match existing module layout under `src/modules/<name>/`.
+- Prefer extending `ecmr/` types and `EcmrStore` over duplicating order state.
+- Keep user-facing strings in i18n locale files when adding copy.
+- Minimize scope; run `npm run build` before recommending push.
