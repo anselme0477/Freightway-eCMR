@@ -19,6 +19,9 @@ type EcmrDetailDrawerProps = {
   onChangeStatus: (status: EcmrStatus) => void;
   onApprove: () => void;
   onActivate: () => void;
+  onEditLegal: () => void;
+  onDuplicate: () => void;
+  canDispatch: boolean;
 };
 
 type LogEntry = { at: string; text: string };
@@ -33,7 +36,16 @@ const sectionTitleClass = 'text-sm font-semibold uppercase tracking-wide text-sl
 const selectClass =
   'mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-ocean-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
 
-export function EcmrDetailDrawer({ order, onClose, onChangeStatus, onApprove, onActivate }: EcmrDetailDrawerProps) {
+export function EcmrDetailDrawer({
+  order,
+  onClose,
+  onChangeStatus,
+  onApprove,
+  onActivate,
+  onEditLegal,
+  onDuplicate,
+  canDispatch,
+}: EcmrDetailDrawerProps) {
   const { t } = useI18n();
   const [draftStatus, setDraftStatus] = useState<EcmrStatus>(order.status);
   const documentUrl = order.documentUrls[0] ?? null;
@@ -149,6 +161,25 @@ export function EcmrDetailDrawer({ order, onClose, onChangeStatus, onApprove, on
             <p className={sectionTitleClass}>{t('dash.notes.title')}</p>
             <EcmrFieldNotes notes={order.fieldNotes} />
           </section>
+
+          {canDispatch && order.immutableAt === null && (
+            <section className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={onEditLegal}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800"
+              >
+                {t('cmr.form.editLegal')}
+              </button>
+              <button
+                type="button"
+                onClick={onDuplicate}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800"
+              >
+                {t('cmr.form.duplicate')}
+              </button>
+            </section>
+          )}
 
           <section className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <p className={sectionTitleClass}>{t('dash.drawer.actions')}</p>

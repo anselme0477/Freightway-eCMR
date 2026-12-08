@@ -1,4 +1,17 @@
-export const ECMR_STATUSES = ['Draft', 'Loading', 'In Transit', 'Unloading', 'Completed', 'Discrepancy'] as const;
+import { emptyLegalData, parseLegalData, type CmrLegalData } from './cmrLegal';
+
+export const ECMR_STATUSES = [
+  'Draft',
+  'Planned',
+  'Loading',
+  'In Transit',
+  'Loaded',
+  'Unloading',
+  'Unloaded',
+  'Completed',
+  'Signed',
+  'Discrepancy',
+] as const;
 
 export type EcmrStatus = (typeof ECMR_STATUSES)[number];
 
@@ -47,6 +60,7 @@ export type EcmrOrder = {
   officialCmrNumber: string | null;
   activatedAt: string | null;
   immutableAt: string | null;
+  legalData: CmrLegalData;
   truckLicensePlate: string;
   trailerLicensePlate: string;
   driverName: string;
@@ -69,6 +83,7 @@ export type NewEcmrInput = {
   cargoDetails: string;
   status: EcmrStatus;
   documentUrls: string[];
+  legalData?: CmrLegalData;
 };
 
 export function isEcmrStatus(value: unknown): value is EcmrStatus {
@@ -81,6 +96,9 @@ export function normalizeOrder(order: EcmrOrder): EcmrOrder {
     officialCmrNumber: order.officialCmrNumber ?? null,
     activatedAt: order.activatedAt ?? null,
     immutableAt: order.immutableAt ?? null,
+    legalData: order.legalData
+      ? parseLegalData(order.legalData)
+      : emptyLegalData(),
     signatures: Array.isArray(order.signatures) ? order.signatures : [],
     locationStamp: order.locationStamp ?? null,
     fieldNotes: Array.isArray(order.fieldNotes) ? order.fieldNotes : [],

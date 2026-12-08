@@ -1,3 +1,4 @@
+import { emptyLegalData } from './cmrLegal';
 import type { EcmrOrder } from './types';
 
 const DOCUMENT_POOL = [
@@ -28,6 +29,7 @@ function seedOrder(
     officialCmrNumber: null,
     activatedAt: null,
     immutableAt: null,
+    legalData: emptyLegalData(),
     timestamp,
     documentUrls: [pickMockDocument(index)],
     history: [{ status: fields.status, at: timestamp, source: 'driver' }],

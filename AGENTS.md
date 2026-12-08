@@ -109,8 +109,8 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 
 | Milestone | Focus | Status |
 |-----------|--------|--------|
-| **A** | Auth, tenant RLS, `YYYY-NNNNN` numbering, immutability | **In progress** (see `docs/MILESTONE_A.md`) |
-| **B** | CMR boxes 1–24, dispatcher create/duplicate | Planned |
+| **A** | Auth, tenant RLS, `YYYY-NNNNN` numbering, immutability | **Done** (see `docs/MILESTONE_A.md`) |
+| **B** | CMR boxes 1–24, dispatcher create/duplicate | **In progress** (see `docs/MILESTONE_B.md`) |
 | **C** | Audit hash/IP, PDF v2 bilingual | Planned |
 | **D** | Driver offline hardening → Android | Planned |
 | **E** | `/track`, `/verify`, public pages | Planned |

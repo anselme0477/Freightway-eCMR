@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { QrCode, Radio } from 'lucide-react';
+import { Plus, QrCode, Radio } from 'lucide-react';
+import { useTenant } from '../../lib/useTenant';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useEcmrStore } from '../ecmr/EcmrStore';
-import type { EcmrStatus } from '../ecmr/types';
-import { activateEcmr, approveEcmr, mergeRowIntoOrder, updateEcmrStatus } from '../ecmr/ecmrRemote';
+import type { EcmrOrder, EcmrStatus } from '../ecmr/types';
+import { activateEcmr, approveEcmr, duplicateEcmr, mergeRowIntoOrder, updateEcmrStatus } from '../ecmr/ecmrRemote';
+import { CreateCmrModal } from './CreateCmrModal';
 import { useLiveEcmrs } from './useLiveEcmrs';
 import { DiscrepancyAlert } from './notifications/DiscrepancyAlert';
 import { NotificationCenter } from './notifications/NotificationCenter';
@@ -18,13 +20,16 @@ import { QrScannerModal } from './QrScannerModal';
 
 export function DispatcherDashboardPage() {
   const { t } = useI18n();
-  const { orders, changeStatus, ingestOrders } = useEcmrStore();
+  const { role } = useTenant();
+  const { orders, changeStatus, ingestOrders, addOrder } = useEcmrStore();
   const { status: syncStatus, retry, flashedIds } = useLiveEcmrs();
   const [saveError, setSaveError] = useState(false);
   const [filters, setFilters] = useState<EcmrFilters>(EMPTY_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
+  const [editorOrder, setEditorOrder] = useState<EcmrOrder | 'new' | null>(null);
+  const canDispatch = role === 'owner' || role === 'dispatcher';
   const notifications = useOrderNotifications(orders);
 
   const visibleOrders = useMemo(() => filterOrders(orders, filters), [orders, filters]);
@@ -95,6 +100,19 @@ export function DispatcherDashboardPage() {
     }
   };
 
+  const handleDuplicate = async () => {
+    if (!selectedOrder) return;
+    setSaveError(false);
+    try {
+      const row = await duplicateEcmr(selectedOrder.id);
+      const merged = mergeRowIntoOrder(row, undefined);
+      addOrder(merged);
+      setSelectedId(merged.id);
+    } catch {
+      setSaveError(true);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {syncStatus === 'error' && (
@@ -128,6 +146,16 @@ export function DispatcherDashboardPage() {
             <Radio className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
             {t('dash.live')}
           </span>
+          {canDispatch && (
+            <button
+              type="button"
+              onClick={() => setEditorOrder('new')}
+              className="inline-flex items-center gap-2 rounded-lg border border-ocean-600 px-3.5 py-2 text-sm font-semibold text-ocean-700 hover:bg-ocean-50 dark:text-ocean-300 dark:hover:bg-ocean-900/20"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t('cmr.form.createTitle')}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -178,6 +206,20 @@ export function DispatcherDashboardPage() {
           onChangeStatus={handleChangeStatus}
           onApprove={handleApprove}
           onActivate={handleActivate}
+          onEditLegal={() => selectedOrder && setEditorOrder(selectedOrder)}
+          onDuplicate={() => void handleDuplicate()}
+          canDispatch={canDispatch}
+        />
+      )}
+
+      {editorOrder !== null && (
+        <CreateCmrModal
+          editOrder={editorOrder === 'new' ? null : editorOrder}
+          onClose={() => setEditorOrder(null)}
+          onSaved={(order) => {
+            ingestOrders([order]);
+            setSelectedId(order.id);
+          }}
         />
       )}
 

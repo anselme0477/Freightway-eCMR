@@ -1,8 +1,11 @@
 # Milestone A — deploy & access
 
-Apply the migration on your Supabase project (Dashboard → SQL, or `supabase db push` if using CLI):
+Apply migrations on your Supabase project (Dashboard → SQL Editor), **in this order**:
 
-`supabase/migrations/20261208150000_milestone_a_tenant_auth_rls_numbering.sql`
+1. **If you see `relation ecmr_audit_logs does not exist`:** run  
+   `supabase/migrations/20261208154500_prerequisite_missing_ecmr_tables.sql`
+2. Then run  
+   `supabase/migrations/20261208150000_milestone_a_tenant_auth_rls_numbering.sql`
 
 ## First login
 

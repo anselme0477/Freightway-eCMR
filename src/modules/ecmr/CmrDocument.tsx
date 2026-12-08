@@ -37,8 +37,23 @@ export function CmrDocument({ order }: CmrDocumentProps) {
         <Cell className={`${cellClass} border-b`} label={t('dash.drawer.trailer')} value={order.trailerLicensePlate || '-'} mono />
         <Cell className={`${cellClass} border-b sm:border-r`} label={t('dash.drawer.driver')} value={order.driverName || t('dash.noDriver')} />
         <Cell className={`${cellClass} border-b`} label={t('dash.drawer.received')} value={formatTimestamp(order.timestamp)} />
-        <Cell className={`${cellClass} border-b sm:border-r`} label={t('dash.drawer.cargo')} value={order.cargoDetails || '-'} />
-        <Cell className={`${cellClass} border-b`} label={t('cmr.approval')} value={order.approvedAt ? formatTimestamp(order.approvedAt) : '-'} />
+        <Cell className={`${cellClass} border-b sm:border-r`} label={t('dash.drawer.cargo')} value={order.cargoDetails || order.legalData.box9NatureOfGoods || '-'} />
+        <Cell
+          className={`${cellClass} border-b`}
+          label={t('cmr.form.box1')}
+          value={order.legalData.box1Sender.name || '-'}
+        />
+        <Cell
+          className={`${cellClass} border-b sm:border-r`}
+          label={t('cmr.form.box2')}
+          value={order.legalData.box2Consignee.name || '-'}
+        />
+        <Cell
+          className={`${cellClass} border-b`}
+          label={t('cmr.form.box3')}
+          value={order.legalData.box3PlaceOfDelivery || '-'}
+        />
+        <Cell className={`${cellClass} border-b sm:border-r`} label={t('cmr.approval')} value={order.approvedAt ? formatTimestamp(order.approvedAt) : '-'} />
         <Cell className={`${cellClass} sm:col-span-2`} label={t('driver.form.status')} value={t(STATUS_LABEL_KEY[order.status])} />
       </div>
 

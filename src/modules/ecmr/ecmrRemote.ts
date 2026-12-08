@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
+import { parseLegalData, type CmrLegalData } from './cmrLegal';
 import {
   isEcmrStatus,
   type EcmrOrder,
@@ -32,6 +33,7 @@ export type EcmrRow = {
   signature_shipper: string | null;
   signature_carrier: string | null;
   signature_consignee: string | null;
+  legal_data: unknown;
 };
 
 export type EcmrInsert = Pick<
@@ -46,19 +48,31 @@ export type EcmrInsert = Pick<
   | 'document_url'
   | 'location_lat'
   | 'location_lng'
+  | 'legal_data'
 >;
 
 const ECMR_COLUMNS =
-  'id, tenant_id, created_at, updated_at, approved_at, official_cmr_number, activated_at, immutable_at, reference_number, truck_license_plate, trailer_license_plate, driver_name, status, cargo_details, document_url, location_lat, location_lng, signature_shipper, signature_carrier, signature_consignee';
+  'id, tenant_id, created_at, updated_at, approved_at, official_cmr_number, activated_at, immutable_at, reference_number, truck_license_plate, trailer_license_plate, driver_name, status, cargo_details, document_url, location_lat, location_lng, signature_shipper, signature_carrier, signature_consignee, legal_data';
 
 export function toEcmrInsert(
   tenantId: string,
-  order: Pick<EcmrOrder, 'referenceNumber' | 'truckLicensePlate' | 'trailerLicensePlate' | 'driverName' | 'status' | 'cargoDetails' | 'locationStamp'>,
+  order: Pick<
+    EcmrOrder,
+    | 'referenceNumber'
+    | 'truckLicensePlate'
+    | 'trailerLicensePlate'
+    | 'driverName'
+    | 'status'
+    | 'cargoDetails'
+    | 'locationStamp'
+    | 'legalData'
+  >,
   documentUrl: string | null,
 ): EcmrInsert {
   return {
     tenant_id: tenantId,
     document_url: documentUrl,
+    legal_data: order.legalData,
     reference_number: order.referenceNumber,
     truck_license_plate: order.truckLicensePlate,
     trailer_license_plate: order.trailerLicensePlate,
@@ -97,6 +111,7 @@ export function mergeRowIntoOrder(row: EcmrRow, existing: EcmrOrder | undefined)
     officialCmrNumber: row.official_cmr_number ?? existing.officialCmrNumber,
     activatedAt: row.activated_at ?? existing.activatedAt,
     immutableAt: row.immutable_at ?? existing.immutableAt,
+    legalData: parseLegalData(row.legal_data ?? existing.legalData),
     truckLicensePlate: row.truck_license_plate,
     trailerLicensePlate: row.trailer_license_plate,
     driverName: row.driver_name,
@@ -110,6 +125,46 @@ export function mergeRowIntoOrder(row: EcmrRow, existing: EcmrOrder | undefined)
       ? [...existing.history, { status: row.status, at: row.updated_at ?? new Date().toISOString(), source: 'driver' }]
       : existing.history,
   };
+}
+
+export async function duplicateEcmr(id: string): Promise<EcmrRow> {
+  const { data, error } = await supabase.rpc('duplicate_ecmr', { p_ecmr_id: id });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!isEcmrRow(row)) throw new Error('Unexpected e-CMR duplicate response');
+  return row;
+}
+
+export async function updateEcmrDraft(
+  id: string,
+  patch: {
+    referenceNumber: string;
+    truckLicensePlate: string;
+    trailerLicensePlate: string;
+    driverName: string;
+    cargoDetails: string;
+    status: EcmrOrder['status'];
+    legalData: CmrLegalData;
+  },
+): Promise<EcmrRow> {
+  const { data, error } = await supabase
+    .from('ecmrs')
+    .update({
+      reference_number: patch.referenceNumber,
+      truck_license_plate: patch.truckLicensePlate,
+      trailer_license_plate: patch.trailerLicensePlate,
+      driver_name: patch.driverName,
+      cargo_details: patch.cargoDetails,
+      status: patch.status,
+      legal_data: patch.legalData,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select(ECMR_COLUMNS)
+    .single();
+  if (error) throw error;
+  if (!isEcmrRow(data)) throw new Error('Unexpected e-CMR update response');
+  return data;
 }
 
 export async function activateEcmr(id: string): Promise<EcmrRow> {
@@ -127,6 +182,7 @@ export function rowToOrder(row: EcmrRow): EcmrOrder {
     officialCmrNumber: row.official_cmr_number,
     activatedAt: row.activated_at,
     immutableAt: row.immutable_at,
+    legalData: parseLegalData(row.legal_data),
     truckLicensePlate: row.truck_license_plate,
     trailerLicensePlate: row.trailer_license_plate,
     driverName: row.driver_name,
