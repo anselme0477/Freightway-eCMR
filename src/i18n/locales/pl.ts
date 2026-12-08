@@ -363,6 +363,22 @@ const pl: Dict = {
   'wb.report.channelMissing': 'Ten kanał zgłoszeń jest niedostępny.',
   'wb.report.privacy': 'Wraz ze zgłoszeniem nie zapisujemy adresu IP, identyfikatora urządzenia ani lokalizacji.',
   'wb.report.newReport': 'Wyślij kolejne zgłoszenie',
+  'auth.title': 'Sign in to FreightWay',
+  'auth.subtitle': 'Secure access for your company e-CMR workspace.',
+  'auth.email': 'Email',
+  'auth.password': 'Password',
+  'auth.signIn': 'Sign in',
+  'auth.signUp': 'Create account',
+  'auth.needAccount': 'Need an account? Register your company',
+  'auth.haveAccount': 'Already have an account? Sign in',
+  'auth.company': 'Company name',
+  'auth.createCompany': 'Create company workspace',
+  'auth.signOut': 'Sign out',
+  'auth.error': 'Authentication failed. Check your details and try again.',
+  'dash.drawer.officialNumber': 'Official CMR number',
+  'dash.drawer.notIssued': 'Not issued yet',
+  'dash.drawer.activate': 'Issue official CMR number',
+  'dash.drawer.activated': 'Issued {number}',
 };
 
 export default pl;

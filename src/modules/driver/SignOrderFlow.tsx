@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { useTenant } from '../../lib/useTenant';
 import { useEcmrStore } from '../ecmr/EcmrStore';
 import { captureLocation } from '../ecmr/geo';
 import { insertEcmrAuditLog } from '../ecmr/ecmrAudit';
@@ -21,6 +22,7 @@ type SignOrderFlowProps = {
 
 export function SignOrderFlow({ order, role }: SignOrderFlowProps) {
   const { t } = useI18n();
+  const { tenant } = useTenant();
   const { addSignature } = useEcmrStore();
   const [strokes, setStrokes] = useState<SignatureStroke[]>([]);
   const [capturing, setCapturing] = useState(false);
@@ -42,27 +44,24 @@ export function SignOrderFlow({ order, role }: SignOrderFlowProps) {
     try {
       await saveEcmrSignature(order.id, signature, location);
       addSignature(order.id, signature, location, note);
-      await insertEcmrAuditLog({
-        ecmrId: order.id,
-        referenceNumber: order.referenceNumber,
-        event: 'signature',
-        role,
-        latitude: geo.ok ? geo.stamp.lat : null,
-        longitude: geo.ok ? geo.stamp.lng : null,
-        accuracyM: geo.ok ? geo.accuracyM : null,
-        capturedAt,
-      }).catch(() => {
-        queueAuditLog({
-          ecmrId: order.id,
-          referenceNumber: order.referenceNumber,
-          event: 'signature',
-          role,
-          latitude: geo.ok ? geo.stamp.lat : null,
-          longitude: geo.ok ? geo.stamp.lng : null,
-          accuracyM: geo.ok ? geo.accuracyM : null,
-          capturedAt,
+      const auditBase = tenant
+        ? {
+            tenantId: tenant.id,
+            ecmrId: order.id,
+            referenceNumber: order.referenceNumber,
+            event: 'signature' as const,
+            role,
+            latitude: geo.ok ? geo.stamp.lat : null,
+            longitude: geo.ok ? geo.stamp.lng : null,
+            accuracyM: geo.ok ? geo.accuracyM : null,
+            capturedAt,
+          }
+        : null;
+      if (auditBase) {
+        await insertEcmrAuditLog(auditBase).catch(() => {
+          queueAuditLog(auditBase);
         });
-      });
+      }
       if (!geo.ok) setGeoError(true);
     } catch {
       setSaveError(true);

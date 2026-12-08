@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BookmarkPlus, History, Send, Trash2 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { useTenant } from '../../lib/useTenant';
 import { formatTimestamp } from '../ecmr/format';
 import { shareEcmrPdfByEmail, type EmailRecipientRole, type EmailShareResult } from '../ecmr/ecmrEmailShare';
 import {
@@ -46,6 +47,7 @@ const tabButtonClass = (active: boolean) =>
 
 export function EmailShareSheet({ order, onDone, onCancel }: EmailShareSheetProps) {
   const { t } = useI18n();
+  const { tenant } = useTenant();
   const [tab, setTab] = useState<Tab>('compose');
   const [role, setRole] = useState<EmailRecipientRole>('consignee');
   const [address, setAddress] = useState('');
@@ -107,15 +109,18 @@ export function EmailShareSheet({ order, onDone, onCancel }: EmailShareSheetProp
       const result = await shareEcmrPdfByEmail(order, trimmed, role);
       const match = contacts.find((contact) => contact.email.toLowerCase() === trimmed.toLowerCase());
       if (match) touchEcmrEmailContact(match.id).catch(() => undefined);
-      logEcmrEmailSent({
-        ecmrId: order.id,
-        referenceNumber: order.referenceNumber,
-        recipientRole: role,
-        recipientEmail: trimmed,
-        deliveryStatus: result,
-      })
-        .then(() => loadLog())
-        .catch(() => undefined);
+      if (tenant) {
+        logEcmrEmailSent({
+          tenantId: tenant.id,
+          ecmrId: order.id,
+          referenceNumber: order.referenceNumber,
+          recipientRole: role,
+          recipientEmail: trimmed,
+          deliveryStatus: result,
+        })
+          .then(() => loadLog())
+          .catch(() => undefined);
+      }
       onDone(result);
     } catch (cause) {
       if (cause instanceof DOMException && cause.name === 'AbortError') {
@@ -137,7 +142,8 @@ export function EmailShareSheet({ order, onDone, onCancel }: EmailShareSheetProp
     setError(null);
     setStatus(null);
     try {
-      const saved = await saveEcmrEmailContact(role, trimmed, label.trim());
+      if (!tenant) return;
+      const saved = await saveEcmrEmailContact(tenant.id, role, trimmed, label.trim());
       setContacts((current) => [saved, ...current.filter((contact) => contact.id !== saved.id)]);
       setLabel('');
       setStatus(t('sign.email.savedOk'));

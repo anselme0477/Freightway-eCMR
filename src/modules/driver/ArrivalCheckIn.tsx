@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { useTenant } from '../../lib/useTenant';
 import { captureLocation } from '../ecmr/geo';
 import { insertEcmrAuditLog } from '../ecmr/ecmrAudit';
 import { queueAuditLog, readAuditQueue } from '../ecmr/auditQueue';
@@ -16,6 +17,7 @@ type CheckState = { id: string; kind: 'ok' | 'gps' | 'queued' | 'failed' } | nul
 
 export function ArrivalCheckIn({ orders }: ArrivalCheckInProps) {
   const { t } = useI18n();
+  const { tenant } = useTenant();
   const [pendingCount, setPendingCount] = useState(() => readAuditQueue().length);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [check, setCheck] = useState<CheckState>(null);
@@ -28,8 +30,10 @@ export function ArrivalCheckIn({ orders }: ArrivalCheckInProps) {
     setCheck(null);
     const capturedAt = new Date().toISOString();
     const geo = await captureLocation();
+    if (!tenant) return;
     try {
-      await insertEcmrAuditLog({
+      const auditEntry = {
+        tenantId: tenant.id,
         ecmrId: order.id,
         referenceNumber: order.referenceNumber,
         event,
@@ -38,10 +42,12 @@ export function ArrivalCheckIn({ orders }: ArrivalCheckInProps) {
         longitude: geo.ok ? geo.stamp.lng : null,
         accuracyM: geo.ok ? geo.accuracyM : null,
         capturedAt,
-      });
+      };
+      await insertEcmrAuditLog(auditEntry);
       setCheck({ id: order.id, kind: geo.ok ? 'ok' : 'gps' });
     } catch {
       setPendingCount(queueAuditLog({
+        tenantId: tenant.id,
         ecmrId: order.id,
         referenceNumber: order.referenceNumber,
         event,

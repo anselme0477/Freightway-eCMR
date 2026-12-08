@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { LogOut } from 'lucide-react';
+import { useAuth } from '../lib/AuthProvider';
 import { useI18n, type TranslationKey } from '../i18n/I18nProvider';
 import { useTenant, isModuleAllowed, PLAN_ORDER, type Plan } from '../lib/useTenant';
 import { useRouter } from '../lib/router';
@@ -21,7 +23,8 @@ export function AppHeader() {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
   const { route, navigate } = useRouter();
-  const { tenant, setPlan } = useTenant();
+  const { signOut } = useAuth();
+  const { tenant, role, setPlan } = useTenant();
 
   const plan = tenant?.plan ?? 'enterprise';
 
@@ -93,6 +96,7 @@ export function AppHeader() {
           <label className="sr-only" htmlFor="plan-select">
             {t('plan.label')}
           </label>
+          {role === 'owner' && (
           <select
             id="plan-select"
             value={plan}
@@ -105,6 +109,16 @@ export function AppHeader() {
               </option>
             ))}
           </select>
+          )}
+
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="hidden h-9 items-center gap-1 rounded-md border border-slate-300 px-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            {t('auth.signOut')}
+          </button>
 
           <label className="sr-only" htmlFor="language-select">
             {t('lang.label')}

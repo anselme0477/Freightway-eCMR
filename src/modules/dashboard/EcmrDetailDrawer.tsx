@@ -18,6 +18,7 @@ type EcmrDetailDrawerProps = {
   onClose: () => void;
   onChangeStatus: (status: EcmrStatus) => void;
   onApprove: () => void;
+  onActivate: () => void;
 };
 
 type LogEntry = { at: string; text: string };
@@ -32,7 +33,7 @@ const sectionTitleClass = 'text-sm font-semibold uppercase tracking-wide text-sl
 const selectClass =
   'mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-ocean-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
 
-export function EcmrDetailDrawer({ order, onClose, onChangeStatus, onApprove }: EcmrDetailDrawerProps) {
+export function EcmrDetailDrawer({ order, onClose, onChangeStatus, onApprove, onActivate }: EcmrDetailDrawerProps) {
   const { t } = useI18n();
   const [draftStatus, setDraftStatus] = useState<EcmrStatus>(order.status);
   const documentUrl = order.documentUrls[0] ?? null;
@@ -113,6 +114,11 @@ export function EcmrDetailDrawer({ order, onClose, onChangeStatus, onApprove }: 
               <DetailItem label={t('dash.drawer.truck')} value={order.truckLicensePlate} mono />
               <DetailItem label={t('dash.drawer.trailer')} value={order.trailerLicensePlate || '-'} mono />
               <DetailItem label={t('dash.drawer.driver')} value={order.driverName || t('dash.noDriver')} />
+              <DetailItem
+                label={t('dash.drawer.officialNumber')}
+                value={order.officialCmrNumber ?? t('dash.drawer.notIssued')}
+                mono
+              />
               <DetailItem label={t('dash.drawer.received')} value={formatTimestamp(order.timestamp)} />
               <div className="col-span-2">
                 <DetailItem label={t('dash.drawer.cargo')} value={order.cargoDetails || '-'} />
@@ -158,7 +164,7 @@ export function EcmrDetailDrawer({ order, onClose, onChangeStatus, onApprove }: 
             </label>
             <button
               type="button"
-              disabled={draftStatus === order.status}
+              disabled={draftStatus === order.status || order.immutableAt !== null}
               onClick={() => onChangeStatus(draftStatus)}
               className="w-full rounded-lg bg-ocean-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ocean-700 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 dark:focus:ring-offset-slate-900 dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
             >
@@ -166,7 +172,15 @@ export function EcmrDetailDrawer({ order, onClose, onChangeStatus, onApprove }: 
             </button>
             <button
               type="button"
-              disabled={order.approvedAt !== null}
+              disabled={order.officialCmrNumber !== null || order.immutableAt !== null}
+              onClick={onActivate}
+              className="w-full rounded-lg border border-ocean-600 px-4 py-2.5 text-sm font-semibold text-ocean-700 transition-colors hover:bg-ocean-50 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 dark:text-ocean-300 dark:hover:bg-ocean-900/20 dark:focus:ring-offset-slate-900"
+            >
+              {order.officialCmrNumber ? t('dash.drawer.activated', { number: order.officialCmrNumber }) : t('dash.drawer.activate')}
+            </button>
+            <button
+              type="button"
+              disabled={order.approvedAt !== null || order.immutableAt !== null}
               onClick={onApprove}
               className="w-full rounded-lg border border-success-600 px-4 py-2.5 text-sm font-semibold text-success-700 transition-colors hover:bg-success-50 focus:outline-none focus:ring-2 focus:ring-success-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 dark:text-success-500 dark:hover:bg-success-500/10 dark:focus:ring-offset-slate-900 dark:disabled:border-slate-700 dark:disabled:text-slate-500"
             >

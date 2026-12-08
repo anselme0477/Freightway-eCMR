@@ -31,13 +31,14 @@ export async function fetchEcmrEmailContacts(role: EmailRecipientRole): Promise<
 }
 
 export async function saveEcmrEmailContact(
+  tenantId: string,
   role: EmailRecipientRole,
   email: string,
   label: string,
 ): Promise<EcmrEmailContact> {
   const { data, error } = await supabase
     .from('ecmr_email_contacts')
-    .insert({ role, email, label })
+    .insert({ tenant_id: tenantId, role, email, label })
     .select('id, role, email, label, last_used_at')
     .single();
   if (error) throw error;
@@ -92,6 +93,7 @@ export async function fetchEcmrEmailLog(limit = 30): Promise<EcmrEmailLogEntry[]
 }
 
 export async function logEcmrEmailSent(entry: {
+  tenantId: string;
   ecmrId: string | null;
   referenceNumber: string;
   recipientRole: EmailRecipientRole;
@@ -99,6 +101,7 @@ export async function logEcmrEmailSent(entry: {
   deliveryStatus: EmailShareResult;
 }): Promise<void> {
   const { error } = await supabase.from('ecmr_email_log').insert({
+    tenant_id: entry.tenantId,
     ecmr_id: entry.ecmrId,
     reference_number: entry.referenceNumber,
     recipient_role: entry.recipientRole,

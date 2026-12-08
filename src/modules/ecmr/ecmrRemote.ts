@@ -13,9 +13,13 @@ import {
 
 export type EcmrRow = {
   id: string;
+  tenant_id: string;
   created_at: string;
   updated_at: string | null;
   approved_at: string | null;
+  official_cmr_number: string | null;
+  activated_at: string | null;
+  immutable_at: string | null;
   reference_number: string;
   truck_license_plate: string;
   trailer_license_plate: string;
@@ -32,6 +36,7 @@ export type EcmrRow = {
 
 export type EcmrInsert = Pick<
   EcmrRow,
+  | 'tenant_id'
   | 'reference_number'
   | 'truck_license_plate'
   | 'trailer_license_plate'
@@ -44,13 +49,15 @@ export type EcmrInsert = Pick<
 >;
 
 const ECMR_COLUMNS =
-  'id, created_at, updated_at, approved_at, reference_number, truck_license_plate, trailer_license_plate, driver_name, status, cargo_details, document_url, location_lat, location_lng, signature_shipper, signature_carrier, signature_consignee';
+  'id, tenant_id, created_at, updated_at, approved_at, official_cmr_number, activated_at, immutable_at, reference_number, truck_license_plate, trailer_license_plate, driver_name, status, cargo_details, document_url, location_lat, location_lng, signature_shipper, signature_carrier, signature_consignee';
 
 export function toEcmrInsert(
+  tenantId: string,
   order: Pick<EcmrOrder, 'referenceNumber' | 'truckLicensePlate' | 'trailerLicensePlate' | 'driverName' | 'status' | 'cargoDetails' | 'locationStamp'>,
   documentUrl: string | null,
 ): EcmrInsert {
   return {
+    tenant_id: tenantId,
     document_url: documentUrl,
     reference_number: order.referenceNumber,
     truck_license_plate: order.truckLicensePlate,
@@ -68,6 +75,7 @@ export function isEcmrRow(value: unknown): value is EcmrRow {
   const row = value as Partial<EcmrRow>;
   return (
     typeof row.id === 'string' &&
+    typeof row.tenant_id === 'string' &&
     typeof row.created_at === 'string' &&
     (row.updated_at === null || typeof row.updated_at === 'string') &&
     (row.approved_at === null || typeof row.approved_at === 'string') &&
@@ -86,6 +94,9 @@ export function mergeRowIntoOrder(row: EcmrRow, existing: EcmrOrder | undefined)
   return {
     ...existing,
     referenceNumber: row.reference_number,
+    officialCmrNumber: row.official_cmr_number ?? existing.officialCmrNumber,
+    activatedAt: row.activated_at ?? existing.activatedAt,
+    immutableAt: row.immutable_at ?? existing.immutableAt,
     truckLicensePlate: row.truck_license_plate,
     trailerLicensePlate: row.trailer_license_plate,
     driverName: row.driver_name,
@@ -101,10 +112,21 @@ export function mergeRowIntoOrder(row: EcmrRow, existing: EcmrOrder | undefined)
   };
 }
 
+export async function activateEcmr(id: string): Promise<EcmrRow> {
+  const { data, error } = await supabase.rpc('activate_ecmr', { p_ecmr_id: id });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!isEcmrRow(row)) throw new Error('Unexpected e-CMR activation response');
+  return row;
+}
+
 export function rowToOrder(row: EcmrRow): EcmrOrder {
   return {
     id: row.id,
     referenceNumber: row.reference_number,
+    officialCmrNumber: row.official_cmr_number,
+    activatedAt: row.activated_at,
+    immutableAt: row.immutable_at,
     truckLicensePlate: row.truck_license_plate,
     trailerLicensePlate: row.trailer_license_plate,
     driverName: row.driver_name,

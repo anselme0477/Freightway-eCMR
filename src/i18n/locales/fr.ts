@@ -363,6 +363,22 @@ const fr: Dict = {
   'wb.report.channelMissing': 'Ce canal de signalement n\'est pas disponible.',
   'wb.report.privacy': 'Aucune adresse IP, aucun identifiant d\'appareil ni aucune position n\'est enregistré avec votre signalement.',
   'wb.report.newReport': 'Envoyer un autre signalement',
+  'auth.title': 'Sign in to FreightWay',
+  'auth.subtitle': 'Secure access for your company e-CMR workspace.',
+  'auth.email': 'Email',
+  'auth.password': 'Password',
+  'auth.signIn': 'Sign in',
+  'auth.signUp': 'Create account',
+  'auth.needAccount': 'Need an account? Register your company',
+  'auth.haveAccount': 'Already have an account? Sign in',
+  'auth.company': 'Company name',
+  'auth.createCompany': 'Create company workspace',
+  'auth.signOut': 'Sign out',
+  'auth.error': 'Authentication failed. Check your details and try again.',
+  'dash.drawer.officialNumber': 'Official CMR number',
+  'dash.drawer.notIssued': 'Not issued yet',
+  'dash.drawer.activate': 'Issue official CMR number',
+  'dash.drawer.activated': 'Issued {number}',
 };
 
 export default fr;

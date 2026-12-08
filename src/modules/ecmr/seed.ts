@@ -25,6 +25,9 @@ function seedOrder(
   return {
     ...fields,
     id: `seed-ecmr-${index}`,
+    officialCmrNumber: null,
+    activatedAt: null,
+    immutableAt: null,
     timestamp,
     documentUrls: [pickMockDocument(index)],
     history: [{ status: fields.status, at: timestamp, source: 'driver' }],

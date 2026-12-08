@@ -4,6 +4,7 @@ import type { SignatureRole } from './types';
 export type AuditEvent = 'submission' | 'arrived_loading' | 'arrived_unloading' | 'signature';
 
 export type EcmrAuditInput = {
+  tenantId: string;
   ecmrId: string | null;
   referenceNumber: string;
   event: AuditEvent;
@@ -16,6 +17,7 @@ export type EcmrAuditInput = {
 
 export async function insertEcmrAuditLog(entry: EcmrAuditInput): Promise<void> {
   const { error } = await supabase.from('ecmr_audit_logs').insert({
+    tenant_id: entry.tenantId,
     ecmr_id: entry.ecmrId,
     reference_number: entry.referenceNumber,
     event: entry.event,

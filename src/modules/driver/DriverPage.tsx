@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { useTenant } from '../../lib/useTenant';
 import { useEcmrStore } from '../ecmr/EcmrStore';
 import { createEcmrOrder } from '../ecmr/createOrder';
 import { clearOfflineQueue, readOfflineQueue, writeOfflineQueue } from '../ecmr/offlineQueue';
@@ -26,6 +27,7 @@ const SYNC_NOTICE_MS = 4000;
 
 export function DriverPage() {
   const { t } = useI18n();
+  const { tenant } = useTenant();
   const { addOrder, ingestOrders, orders } = useEcmrStore();
   const [phase, setPhase] = useState<Phase>({ kind: 'form' });
   const [offline, setOffline] = useState(false);
@@ -63,8 +65,9 @@ export function DriverPage() {
     setLocating(false);
     const location = geo.ok ? geo.stamp : null;
     const order = createEcmrOrder(input, location, buildFieldNote('submission', noteDraft, new Date().toISOString()));
-    if (geo.ok) {
+    if (geo.ok && tenant) {
       const auditEntry = {
+        tenantId: tenant.id,
         ecmrId: null,
         referenceNumber: order.referenceNumber,
         event: 'submission' as const,
@@ -89,10 +92,11 @@ export function DriverPage() {
   };
 
   const sendOrder = async (order: EcmrOrder, photo: File | null) => {
+    if (!tenant) return;
     setPhase({ kind: 'uploading', order });
     try {
       const documentUrl = photo ? await uploadEcmrPhoto(photo) : null;
-      const row = await insertEcmr(toEcmrInsert(order, documentUrl));
+      const row = await insertEcmr(toEcmrInsert(tenant.id, order, documentUrl));
       const saved = { ...order, id: row.id, documentUrls: documentUrl ? [documentUrl] : order.documentUrls };
       addOrder(saved);
       setPhase({ kind: 'success', order: saved, offline: false });

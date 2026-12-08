@@ -105,11 +105,23 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 - [x] eCMR: signatures, PDF, QR, email share, offline queue patterns, dispatcher feed/KPIs
 - [x] Production build verified (`tsc -b && vite build`)
 
+### Roadmap (approved A→H)
+
+| Milestone | Focus | Status |
+|-----------|--------|--------|
+| **A** | Auth, tenant RLS, `YYYY-NNNNN` numbering, immutability | **In progress** (see `docs/MILESTONE_A.md`) |
+| **B** | CMR boxes 1–24, dispatcher create/duplicate | Planned |
+| **C** | Audit hash/IP, PDF v2 bilingual | Planned |
+| **D** | Driver offline hardening → Android | Planned |
+| **E** | `/track`, `/verify`, public pages | Planned |
+| **F** | BYO storage, GDPR staging TTL | Planned |
+| **G** | UBL/Peppol, billing tiers | Planned |
+| **H** | OCR import, Google Calendar | Planned |
+
 ### Next (fill in with owner — edit this list each sprint)
 
-- [ ] _Add your top priority here_
-- [ ] _Example: real multi-tenant login instead of fixed TENANT_ID_
-- [ ] _Example: `.env.local` + document any missing Vercel env parity_
+- [ ] Apply Milestone A migration on Supabase + link first owner user
+- [ ] Confirm sign-in → driver submit → dispatcher issue official number → signatures
 
 ## Conventions for AI edits
 

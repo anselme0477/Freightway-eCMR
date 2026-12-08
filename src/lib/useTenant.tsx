@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { supabase } from './supabase';
 
 export type Plan = 'starter' | 'professional' | 'enterprise';
+export type AppRole = 'owner' | 'dispatcher' | 'driver';
 
 export type Tenant = {
   id: string;
@@ -12,6 +13,7 @@ export type Tenant = {
 
 type TenantValue = {
   tenant: Tenant | null;
+  role: AppRole | null;
   loading: boolean;
   error: boolean;
   refresh: () => Promise<void>;
@@ -20,26 +22,52 @@ type TenantValue = {
 
 const TenantContext = createContext<TenantValue | null>(null);
 
-const TENANT_ID = '00000000-0000-0000-0000-000000000001';
-
 export function TenantProvider({ children }: { children: ReactNode }) {
   const [tenant, setTenant] = useState<Tenant | null>(null);
+  const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   const refresh = useCallback(async () => {
+    setLoading(true);
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) {
+      setTenant(null);
+      setRole(null);
+      setError(false);
+      setLoading(false);
+      return;
+    }
+
+    const { data: membership, error: membershipError } = await supabase
+      .from('tenant_memberships')
+      .select('role, tenant_id')
+      .eq('user_id', authData.user.id)
+      .maybeSingle();
+
+    if (membershipError || !membership) {
+      setTenant(null);
+      setRole(null);
+      setError(false);
+      setLoading(false);
+      return;
+    }
+
     const { data, error: queryError } = await supabase
       .from('tenants')
       .select('id, name, slug, plan')
-      .eq('id', TENANT_ID)
+      .eq('id', membership.tenant_id)
       .maybeSingle();
 
     if (queryError || !data) {
+      setTenant(null);
+      setRole(null);
       setError(true);
       setLoading(false);
       return;
     }
     setTenant(data as Tenant);
+    setRole(membership.role as AppRole);
     setError(false);
     setLoading(false);
   }, []);
@@ -55,7 +83,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   return (
-    <TenantContext.Provider value={{ tenant, loading, error, refresh, setPlan }}>
+    <TenantContext.Provider value={{ tenant, role, loading, error, refresh, setPlan }}>
       {children}
     </TenantContext.Provider>
   );

@@ -3,7 +3,7 @@ import { QrCode, Radio } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useEcmrStore } from '../ecmr/EcmrStore';
 import type { EcmrStatus } from '../ecmr/types';
-import { approveEcmr, mergeRowIntoOrder, updateEcmrStatus } from '../ecmr/ecmrRemote';
+import { activateEcmr, approveEcmr, mergeRowIntoOrder, updateEcmrStatus } from '../ecmr/ecmrRemote';
 import { useLiveEcmrs } from './useLiveEcmrs';
 import { DiscrepancyAlert } from './notifications/DiscrepancyAlert';
 import { NotificationCenter } from './notifications/NotificationCenter';
@@ -78,6 +78,17 @@ export function DispatcherDashboardPage() {
     setSaveError(false);
     try {
       const row = await approveEcmr(selectedOrder.id);
+      ingestOrders([mergeRowIntoOrder(row, selectedOrder)]);
+    } catch {
+      setSaveError(true);
+    }
+  };
+
+  const handleActivate = async () => {
+    if (!selectedOrder) return;
+    setSaveError(false);
+    try {
+      const row = await activateEcmr(selectedOrder.id);
       ingestOrders([mergeRowIntoOrder(row, selectedOrder)]);
     } catch {
       setSaveError(true);
@@ -166,6 +177,7 @@ export function DispatcherDashboardPage() {
           onClose={() => setSelectedId(null)}
           onChangeStatus={handleChangeStatus}
           onApprove={handleApprove}
+          onActivate={handleActivate}
         />
       )}
 

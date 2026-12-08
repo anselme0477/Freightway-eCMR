@@ -363,6 +363,22 @@ const ro: Dict = {
   'wb.report.channelMissing': 'Acest canal de raportare nu este disponibil.',
   'wb.report.privacy': 'Nu se stochează adresa IP, identificatorul dispozitivului sau locația împreună cu raportarea ta.',
   'wb.report.newReport': 'Trimite o altă raportare',
+  'auth.title': 'Sign in to FreightWay',
+  'auth.subtitle': 'Secure access for your company e-CMR workspace.',
+  'auth.email': 'Email',
+  'auth.password': 'Password',
+  'auth.signIn': 'Sign in',
+  'auth.signUp': 'Create account',
+  'auth.needAccount': 'Need an account? Register your company',
+  'auth.haveAccount': 'Already have an account? Sign in',
+  'auth.company': 'Company name',
+  'auth.createCompany': 'Create company workspace',
+  'auth.signOut': 'Sign out',
+  'auth.error': 'Authentication failed. Check your details and try again.',
+  'dash.drawer.officialNumber': 'Official CMR number',
+  'dash.drawer.notIssued': 'Not issued yet',
+  'dash.drawer.activate': 'Issue official CMR number',
+  'dash.drawer.activated': 'Issued {number}',
 };
 
 export default ro;

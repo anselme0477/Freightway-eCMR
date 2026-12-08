@@ -44,6 +44,9 @@ export type FieldNote = {
 export type EcmrOrder = {
   id: string;
   referenceNumber: string;
+  officialCmrNumber: string | null;
+  activatedAt: string | null;
+  immutableAt: string | null;
   truckLicensePlate: string;
   trailerLicensePlate: string;
   driverName: string;
@@ -75,6 +78,9 @@ export function isEcmrStatus(value: unknown): value is EcmrStatus {
 export function normalizeOrder(order: EcmrOrder): EcmrOrder {
   return {
     ...order,
+    officialCmrNumber: order.officialCmrNumber ?? null,
+    activatedAt: order.activatedAt ?? null,
+    immutableAt: order.immutableAt ?? null,
     signatures: Array.isArray(order.signatures) ? order.signatures : [],
     locationStamp: order.locationStamp ?? null,
     fieldNotes: Array.isArray(order.fieldNotes) ? order.fieldNotes : [],
