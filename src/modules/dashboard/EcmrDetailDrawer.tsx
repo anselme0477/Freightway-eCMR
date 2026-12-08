@@ -14,6 +14,7 @@ import { EcmrFieldNotes } from './EcmrFieldNotes';
 import { TruckNavLauncher } from '../driver/TruckNavLauncher';
 import { EcmrAuditTrail } from './EcmrAuditTrail';
 import { PublicTrackLink } from './PublicTrackLink';
+import { StagingDocumentImage } from './StagingDocumentImage';
 
 type EcmrDetailDrawerProps = {
   order: EcmrOrder;
@@ -101,8 +102,8 @@ export function EcmrDetailDrawer({
           <section className="space-y-3">
             <p className={sectionTitleClass}>{t('dash.drawer.document')}</p>
             {documentUrl ? (
-              <img
-                src={documentUrl}
+              <StagingDocumentImage
+                documentUrl={documentUrl}
                 alt={t('dash.drawer.documentAlt', { ref: order.referenceNumber })}
                 className="h-56 w-full rounded-xl border border-slate-200 object-cover dark:border-slate-700"
               />

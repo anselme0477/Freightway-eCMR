@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
+import { fetchTenantArchiveSettings, usesGdprStaging } from '../storage/tenantArchive';
 import { parseLegalData, type CmrLegalData } from './cmrLegal';
 import { normalizeEcmrStatus } from './statusNormalize';
 import {
@@ -209,13 +210,30 @@ export function rowToOrder(row: EcmrRow): EcmrOrder {
   };
 }
 
-export async function uploadEcmrPhoto(file: File): Promise<string> {
+export async function uploadEcmrPhoto(file: File, tenantId: string, ecmrId?: string): Promise<string> {
   const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : file.type === 'application/pdf' ? 'pdf' : 'jpg';
-  const path = `${crypto.randomUUID()}.${extension}`;
-  const bucket = supabase.storage.from('ecmr-photos');
+  const settings = await fetchTenantArchiveSettings();
+
+  if (!usesGdprStaging(settings.archiveMode)) {
+    const path = `${crypto.randomUUID()}.${extension}`;
+    const bucket = supabase.storage.from('ecmr-photos');
+    const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
+    if (error) throw error;
+    return bucket.getPublicUrl(path).data.publicUrl;
+  }
+
+  const path = `${tenantId}/${crypto.randomUUID()}.${extension}`;
+  const bucket = supabase.storage.from('ecmr-staging');
   const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw error;
-  return bucket.getPublicUrl(path).data.publicUrl;
+  const { data: ref, error: registerError } = await supabase.rpc('register_ecmr_staging_file', {
+    p_tenant_id: tenantId,
+    p_object_path: path,
+    p_kind: 'driver_photo',
+    p_ecmr_id: ecmrId ?? null,
+  });
+  if (registerError) throw registerError;
+  return typeof ref === 'string' ? ref : `freightway-staging:ecmr-staging/${path}`;
 }
 
 export async function insertEcmr(insert: EcmrInsert): Promise<EcmrRow> {

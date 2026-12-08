@@ -4,7 +4,7 @@ import { useAuth } from '../lib/AuthProvider';
 import { useI18n, type TranslationKey } from '../i18n/I18nProvider';
 import { useTenant, isModuleAllowed, PLAN_ORDER, type Plan } from '../lib/useTenant';
 import { useRouter } from '../lib/router';
-import { BarChart3, LayoutDashboard, Lock, Shield, Smartphone, Truck } from 'lucide-react';
+import { BarChart3, LayoutDashboard, Lock, Settings, Shield, Smartphone, Truck } from 'lucide-react';
 import { useTheme } from '../lib/theme';
 import { LANGUAGE_OPTIONS, type LangCode } from '../i18n/I18nProvider';
 import { Moon, Sun } from 'lucide-react';
@@ -96,6 +96,21 @@ export function AppHeader() {
           <label className="sr-only" htmlFor="plan-select">
             {t('plan.label')}
           </label>
+          {role === 'owner' && (
+          <button
+            type="button"
+            onClick={() => navigate('settings')}
+            title={t('archive.settings.nav')}
+            className={`hidden h-9 w-9 items-center justify-center rounded-md border border-slate-300 sm:flex ${
+              route === 'settings'
+                ? 'bg-ocean-50 text-ocean-700 dark:bg-ocean-900/30 dark:text-ocean-300'
+                : 'text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Settings className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only">{t('archive.settings.nav')}</span>
+          </button>
+          )}
           {role === 'owner' && (
           <select
             id="plan-select"

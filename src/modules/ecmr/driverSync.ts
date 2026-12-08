@@ -21,7 +21,7 @@ export type DriverSyncResult = {
 
 async function syncOneSubmission(tenantId: string, entry: PendingSubmission): Promise<EcmrOrder> {
   const photoFile = entry.photo ? await storedPhotoToFile(entry.photo) : null;
-  const documentUrl = photoFile ? await uploadEcmrPhoto(photoFile) : null;
+  const documentUrl = photoFile ? await uploadEcmrPhoto(photoFile, tenantId) : null;
   const row = await insertEcmr(toEcmrInsert(tenantId, entry.order, documentUrl));
   return {
     ...entry.order,

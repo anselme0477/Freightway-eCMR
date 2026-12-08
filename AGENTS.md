@@ -114,14 +114,14 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 | **C** | Audit hash/IP, PDF v2 bilingual | **Done** (see `docs/MILESTONE_C.md`) |
 | **D** | Driver offline hardening → Android | **Done** (see `docs/MILESTONE_D.md`) |
 | **E** | `/track`, `/verify`, public pages | **Done** (see `docs/MILESTONE_E.md`) |
-| **F** | BYO storage, GDPR staging TTL | Planned |
+| **F** | BYO storage, GDPR staging TTL | **Done** (see `docs/MILESTONE_F.md`) |
 | **G** | UBL/Peppol, billing tiers | Planned |
 | **H** | OCR import, Google Calendar | Planned |
 
 ### Next (fill in with owner — edit this list each sprint)
 
-- [ ] Run Milestone E SQL + test `#track` / `#verify` logged out
-- [ ] Milestone F: BYO storage, GDPR staging TTL
+- [ ] Run Milestone F SQL + test `#settings` archive modes
+- [ ] Schedule `purge_expired_staging_files()` (daily)
 
 ## Conventions for AI edits
 

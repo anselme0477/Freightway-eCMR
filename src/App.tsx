@@ -14,6 +14,7 @@ import { PublicShell } from './modules/public/PublicShell';
 import { TrackPage } from './modules/public/TrackPage';
 import { VerifyPage } from './modules/public/VerifyPage';
 import { parsePublicTrackHash, parsePublicVerifyHash } from './modules/public/publicRoutes';
+import { ArchiveSettingsPage } from './modules/settings/ArchiveSettingsPage';
 import { Lock } from 'lucide-react';
 
 export default function App() {
@@ -81,6 +82,8 @@ export default function App() {
       case 'whistleblower':
         if (!isModuleAllowed('whistleblower', plan)) return <LockedModule />;
         return <WbPage />;
+      case 'settings':
+        return <ArchiveSettingsPage />;
       case 'trips':
       default:
         return <TripsPage />;

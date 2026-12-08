@@ -10,6 +10,8 @@ import {
 import { computeEcmrExportHash } from './ecmrDocumentHash';
 import { formatTimestamp } from './format';
 import { supabase } from '../../lib/supabase';
+import { deliverEcmrArchiveWebhook } from '../storage/archiveWebhook';
+import { fetchTenantArchiveSettings, usesGdprStaging } from '../storage/tenantArchive';
 import { isLegallySigned, findSignature } from './signatures';
 import { SIGNATURE_ROLES, type EcmrOrder, type SignatureRole, type SignatureStroke } from './types';
 
@@ -277,6 +279,16 @@ export async function downloadEcmrPdf(order: EcmrOrder): Promise<void> {
     const { error } = await supabase.rpc('set_ecmr_export_hash', { p_ecmr_id: order.id, p_export_hash: exportHash });
     if (error) {
       /* RPC may be missing until Milestone C migration is applied */
+    }
+    const settings = await fetchTenantArchiveSettings();
+    if (settings.archiveMode === 'webhook') {
+      try {
+        await deliverEcmrArchiveWebhook(order, exportHash);
+      } catch {
+        /* 48h staging TTL purges if webhook never succeeds */
+      }
+    } else if (usesGdprStaging(settings.archiveMode)) {
+      await supabase.rpc('mark_ecmr_staging_delivered', { p_ecmr_id: order.id });
     }
   }
 }

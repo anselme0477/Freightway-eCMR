@@ -140,7 +140,7 @@ export function DriverPage() {
     if (!tenant) return;
     setPhase({ kind: 'uploading', order });
     try {
-      const documentUrl = photo ? await uploadEcmrPhoto(photo) : null;
+      const documentUrl = photo ? await uploadEcmrPhoto(photo, tenant.id) : null;
       const row = await insertEcmr(toEcmrInsert(tenant.id, order, documentUrl));
       const saved = { ...order, id: row.id, documentUrls: documentUrl ? [documentUrl] : order.documentUrls };
       addOrder(saved);
