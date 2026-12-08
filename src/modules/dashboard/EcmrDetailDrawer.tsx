@@ -15,6 +15,7 @@ import { TruckNavLauncher } from '../driver/TruckNavLauncher';
 import { EcmrAuditTrail } from './EcmrAuditTrail';
 import { PublicTrackLink } from './PublicTrackLink';
 import { StagingDocumentImage } from './StagingDocumentImage';
+import { EcmrFreightPanel } from './EcmrFreightPanel';
 
 type EcmrDetailDrawerProps = {
   order: EcmrOrder;
@@ -148,6 +149,7 @@ export function EcmrDetailDrawer({
               {t('dash.drawer.downloadPdf')}
             </button>
             <PublicTrackLink referenceNumber={order.referenceNumber} />
+            {canDispatch && <EcmrFreightPanel order={order} />}
           </section>
 
           <section

@@ -96,11 +96,11 @@ export function AppHeader() {
           <label className="sr-only" htmlFor="plan-select">
             {t('plan.label')}
           </label>
-          {role === 'owner' && (
+          {(role === 'owner' || role === 'dispatcher') && (
           <button
             type="button"
             onClick={() => navigate('settings')}
-            title={t('archive.settings.nav')}
+            title={t('settings.nav')}
             className={`hidden h-9 w-9 items-center justify-center rounded-md border border-slate-300 sm:flex ${
               route === 'settings'
                 ? 'bg-ocean-50 text-ocean-700 dark:bg-ocean-900/30 dark:text-ocean-300'
@@ -108,7 +108,7 @@ export function AppHeader() {
             }`}
           >
             <Settings className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">{t('archive.settings.nav')}</span>
+            <span className="sr-only">{t('settings.nav')}</span>
           </button>
           )}
           {role === 'owner' && (

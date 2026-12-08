@@ -62,7 +62,7 @@ export function ArchiveSettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{t('archive.settings.title')}</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('archive.settings.subtitle')}</p>

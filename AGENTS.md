@@ -115,13 +115,14 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 | **D** | Driver offline hardening → Android | **Done** (see `docs/MILESTONE_D.md`) |
 | **E** | `/track`, `/verify`, public pages | **Done** (see `docs/MILESTONE_E.md`) |
 | **F** | BYO storage, GDPR staging TTL | **Done** (see `docs/MILESTONE_F.md`) |
-| **G** | UBL/Peppol, billing tiers | Planned |
+| **G** | UBL/Peppol, billing tiers | **Done** (see `docs/MILESTONE_G.md`) |
 | **H** | OCR import, Google Calendar | Planned |
 
 ### Next (fill in with owner — edit this list each sprint)
 
-- [ ] Run Milestone F SQL + test `#settings` archive modes
+- [ ] Run Milestone G SQL + test freight + UBL export
 - [ ] Schedule `purge_expired_staging_files()` (daily)
+- [ ] Milestone H: OCR import, Google Calendar
 
 ## Conventions for AI edits
 

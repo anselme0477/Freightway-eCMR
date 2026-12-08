@@ -272,6 +272,14 @@ export function createEcmrPdf(order: EcmrOrder, exportHash: string): jsPDF {
   return doc;
 }
 
+export async function buildEcmrPdfBase64(order: EcmrOrder): Promise<{ exportHash: string; base64: string }> {
+  const exportHash = await computeEcmrExportHash(order);
+  const doc = createEcmrPdf(order, exportHash);
+  const dataUri = doc.output('datauristring');
+  const base64 = dataUri.includes(',') ? dataUri.split(',')[1]! : '';
+  return { exportHash, base64 };
+}
+
 export async function downloadEcmrPdf(order: EcmrOrder): Promise<void> {
   const exportHash = await computeEcmrExportHash(order);
   createEcmrPdf(order, exportHash).save(ecmrPdfFileName(order));
