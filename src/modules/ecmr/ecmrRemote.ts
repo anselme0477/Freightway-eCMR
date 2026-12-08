@@ -1,8 +1,8 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
 import { parseLegalData, type CmrLegalData } from './cmrLegal';
+import { normalizeEcmrStatus } from './statusNormalize';
 import {
-  isEcmrStatus,
   type EcmrOrder,
   type EcmrSignature,
   type EcmrStatus,
@@ -84,21 +84,29 @@ export function toEcmrInsert(
   };
 }
 
-export function isEcmrRow(value: unknown): value is EcmrRow {
-  if (typeof value !== 'object' || value === null) return false;
+export function coerceEcmrRow(value: unknown): EcmrRow | null {
+  if (typeof value !== 'object' || value === null) return null;
   const row = value as Partial<EcmrRow>;
-  return (
-    typeof row.id === 'string' &&
-    typeof row.tenant_id === 'string' &&
-    typeof row.created_at === 'string' &&
-    (row.updated_at === null || typeof row.updated_at === 'string') &&
-    (row.approved_at === null || typeof row.approved_at === 'string') &&
-    typeof row.reference_number === 'string' &&
-    typeof row.truck_license_plate === 'string' &&
-    typeof row.trailer_license_plate === 'string' &&
-    typeof row.driver_name === 'string' &&
-    isEcmrStatus(row.status)
-  );
+  const status = normalizeEcmrStatus(row.status);
+  if (
+    typeof row.id !== 'string' ||
+    typeof row.tenant_id !== 'string' ||
+    typeof row.created_at !== 'string' ||
+    (row.updated_at !== null && row.updated_at !== undefined && typeof row.updated_at !== 'string') ||
+    (row.approved_at !== null && row.approved_at !== undefined && typeof row.approved_at !== 'string') ||
+    typeof row.reference_number !== 'string' ||
+    typeof row.truck_license_plate !== 'string' ||
+    typeof row.trailer_license_plate !== 'string' ||
+    typeof row.driver_name !== 'string' ||
+    !status
+  ) {
+    return null;
+  }
+  return { ...(row as EcmrRow), status };
+}
+
+export function isEcmrRow(value: unknown): value is EcmrRow {
+  return coerceEcmrRow(value) !== null;
 }
 
 export function mergeRowIntoOrder(row: EcmrRow, existing: EcmrOrder | undefined): EcmrOrder {
@@ -131,8 +139,9 @@ export async function duplicateEcmr(id: string): Promise<EcmrRow> {
   const { data, error } = await supabase.rpc('duplicate_ecmr', { p_ecmr_id: id });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
-  if (!isEcmrRow(row)) throw new Error('Unexpected e-CMR duplicate response');
-  return row;
+  const coerced = coerceEcmrRow(row);
+  if (!coerced) throw new Error('Unexpected e-CMR duplicate response');
+  return coerced;
 }
 
 export async function updateEcmrDraft(
@@ -163,16 +172,18 @@ export async function updateEcmrDraft(
     .select(ECMR_COLUMNS)
     .single();
   if (error) throw error;
-  if (!isEcmrRow(data)) throw new Error('Unexpected e-CMR update response');
-  return data;
+  const updated = coerceEcmrRow(data);
+  if (!updated) throw new Error('Unexpected e-CMR update response');
+  return updated;
 }
 
 export async function activateEcmr(id: string): Promise<EcmrRow> {
   const { data, error } = await supabase.rpc('activate_ecmr', { p_ecmr_id: id });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
-  if (!isEcmrRow(row)) throw new Error('Unexpected e-CMR activation response');
-  return row;
+  const activated = coerceEcmrRow(row);
+  if (!activated) throw new Error('Unexpected e-CMR activation response');
+  return activated;
 }
 
 export function rowToOrder(row: EcmrRow): EcmrOrder {
@@ -210,8 +221,9 @@ export async function uploadEcmrPhoto(file: File): Promise<string> {
 export async function insertEcmr(insert: EcmrInsert): Promise<EcmrRow> {
   const { data, error } = await supabase.from('ecmrs').insert(insert).select(ECMR_COLUMNS).single();
   if (error) throw error;
-  if (!isEcmrRow(data)) throw new Error('Unexpected e-CMR response');
-  return data;
+  const inserted = coerceEcmrRow(data);
+  if (!inserted) throw new Error('Unexpected e-CMR response');
+  return inserted;
 }
 
 export async function updateEcmrStatus(id: string, status: EcmrStatus): Promise<void> {
@@ -234,29 +246,32 @@ export async function saveEcmrSignature(id: string, signature: EcmrSignature, lo
   });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
-  if (!isEcmrRow(row)) throw new Error('Unexpected e-CMR signature response');
-  return row;
+  const signed = coerceEcmrRow(row);
+  if (!signed) throw new Error('Unexpected e-CMR signature response');
+  return signed;
 }
 
 export async function approveEcmr(id: string): Promise<EcmrRow> {
   const { data, error } = await supabase.rpc('approve_ecmr', { p_ecmr_id: id });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
-  if (!isEcmrRow(row)) throw new Error('Unexpected e-CMR approval response');
-  return row;
+  const approved = coerceEcmrRow(row);
+  if (!approved) throw new Error('Unexpected e-CMR approval response');
+  return approved;
 }
 
 export async function fetchEcmrs(): Promise<EcmrRow[]> {
   const { data, error } = await supabase.from('ecmrs').select(ECMR_COLUMNS).order('created_at', { ascending: false });
   if (error) throw error;
-  return (data ?? []).filter(isEcmrRow);
+  return (data ?? []).map(coerceEcmrRow).filter((row): row is EcmrRow => row !== null);
 }
 
 export function subscribeToEcmrs(onRow: (row: EcmrRow) => void, onError: () => void): RealtimeChannel {
   return supabase
     .channel('ecmrs-live')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ecmrs' }, (payload) => {
-      if (isEcmrRow(payload.new)) onRow(payload.new);
+      const live = coerceEcmrRow(payload.new);
+      if (live) onRow(live);
     })
     .subscribe((status) => {
       if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') onError();

@@ -5,9 +5,11 @@
 ALTER TABLE public.ecmrs
   ADD COLUMN IF NOT EXISTS legal_data jsonb NOT NULL DEFAULT '{}'::jsonb;
 
+-- Status values: repo baseline uses text + CHECK. If your DB uses enum public.ecmr_status,
+-- run 20261208165500_ecmr_status_enum_milestone_b.sql first, then skip the CHECK block below.
 ALTER TABLE public.ecmrs DROP CONSTRAINT IF EXISTS ecmrs_status_check;
 ALTER TABLE public.ecmrs ADD CONSTRAINT ecmrs_status_check CHECK (
-  status IN (
+  status::text IN (
     'Draft',
     'Planned',
     'Loading',

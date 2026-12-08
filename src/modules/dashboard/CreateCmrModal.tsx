@@ -36,7 +36,7 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
   const [status, setStatus] = useState<EcmrStatus>('Draft');
   const [legal, setLegal] = useState<CmrLegalData>(() => emptyLegalData());
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [addresses, setAddresses] = useState<Record<PartyRole, { id: string; label: string; party: CmrParty }[]>>({
     sender: [],
     consignee: [],
@@ -96,11 +96,11 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
     event.preventDefault();
     if (!tenant || !canEdit) return;
     if (!referenceNumber.trim() || !truckPlate.trim()) {
-      setError(true);
+      setError(t('cmr.form.requiredFields'));
       return;
     }
     setBusy(true);
-    setError(false);
+    setError(null);
     const syncedLegal = syncLegalFromLegacyOrder(legal, cargoDetails.trim(), driverName.trim());
     try {
       if (isEdit && editOrder) {
@@ -133,8 +133,12 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
         onSaved({ ...order, id: row.id });
       }
       onClose();
-    } catch {
-      setError(true);
+    } catch (cause) {
+      const detail =
+        typeof cause === 'object' && cause !== null && 'message' in cause && typeof cause.message === 'string'
+          ? cause.message
+          : null;
+      setError(detail ?? t('common.error'));
     } finally {
       setBusy(false);
     }
@@ -236,7 +240,7 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
             </div>
           </Section>
 
-          {error && <p className="text-sm text-red-600">{t('common.error')}</p>}
+          {error && <p className="text-sm text-red-600">{error}</p>}
 
           <div className="flex gap-3">
             <button

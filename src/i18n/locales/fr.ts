@@ -122,6 +122,7 @@ const fr: Dict = {
   'cmr.form.editTitle': 'Edit e-CMR',
   'cmr.form.subtitle': 'Structured CMR fields (boxes 1-24) for Belgian/EU transport.',
   'cmr.form.create': 'Create draft',
+  'cmr.form.requiredFields': 'Internal reference and truck plate are required.',
   'cmr.form.editLegal': 'Edit legal fields',
   'cmr.form.duplicate': 'Duplicate draft',
   'cmr.form.saveAddress': 'Save to address book',
