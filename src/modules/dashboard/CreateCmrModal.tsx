@@ -14,6 +14,8 @@ import { insertEcmr, mergeRowIntoOrder, toEcmrInsert, updateEcmrDraft } from '..
 import { fetchPartyAddresses, savePartyAddress, type PartyRole } from '../ecmr/partyAddressBook';
 import { ECMR_STATUSES, type EcmrOrder, type EcmrStatus } from '../ecmr/types';
 import { STATUS_LABEL_KEY } from '../ecmr/status';
+import { OrderPdfImport } from './OrderPdfImport';
+import type { TransportOrderDraft } from '../import/parseTransportOrder';
 
 type CreateCmrModalProps = {
   editOrder: EcmrOrder | null;
@@ -92,6 +94,28 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
     if (hit) setParty(key, hit.party);
   };
 
+  const applyImportDraft = (draft: TransportOrderDraft) => {
+    if (draft.referenceNumber) setReferenceNumber(draft.referenceNumber);
+    if (draft.truckLicensePlate) setTruckPlate(draft.truckLicensePlate);
+    if (draft.trailerLicensePlate) setTrailerPlate(draft.trailerLicensePlate);
+    if (draft.driverName) setDriverName(draft.driverName);
+    if (draft.cargoDetails) setCargoDetails(draft.cargoDetails);
+    setLegal((current) => ({
+      ...current,
+      ...draft.legalPatch,
+      box1Sender: draft.legalPatch.box1Sender
+        ? { ...current.box1Sender, ...draft.legalPatch.box1Sender }
+        : current.box1Sender,
+      box2Consignee: draft.legalPatch.box2Consignee
+        ? { ...current.box2Consignee, ...draft.legalPatch.box2Consignee }
+        : current.box2Consignee,
+      box16Carrier: draft.legalPatch.box16Carrier
+        ? { ...current.box16Carrier, ...draft.legalPatch.box16Carrier }
+        : current.box16Carrier,
+      adr: draft.legalPatch.adr ? { ...current.adr, ...draft.legalPatch.adr } : current.adr,
+    }));
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!tenant || !canEdit) return;
@@ -165,6 +189,8 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
         </header>
 
         <form className="space-y-6" onSubmit={(e) => void submit(e)}>
+          {!isEdit && <OrderPdfImport onDraft={applyImportDraft} />}
+
           <Section title={t('cmr.form.sectionTransport')}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('cmr.form.clientRef')} value={legal.clientReference} onChange={(v) => setLegal({ ...legal, clientReference: v })} />

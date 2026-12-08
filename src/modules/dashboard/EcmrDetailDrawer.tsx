@@ -16,6 +16,7 @@ import { EcmrAuditTrail } from './EcmrAuditTrail';
 import { PublicTrackLink } from './PublicTrackLink';
 import { StagingDocumentImage } from './StagingDocumentImage';
 import { EcmrFreightPanel } from './EcmrFreightPanel';
+import { EcmrCalendarLinks } from './EcmrCalendarLinks';
 
 type EcmrDetailDrawerProps = {
   order: EcmrOrder;
@@ -150,6 +151,7 @@ export function EcmrDetailDrawer({
             </button>
             <PublicTrackLink referenceNumber={order.referenceNumber} />
             {canDispatch && <EcmrFreightPanel order={order} />}
+            {canDispatch && <EcmrCalendarLinks order={order} />}
           </section>
 
           <section

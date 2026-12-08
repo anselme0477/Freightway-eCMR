@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { ArchiveSettingsPage } from './ArchiveSettingsPage';
 import { BillingSettingsPage } from './BillingSettingsPage';
+import { IntegrationsSettingsPage } from './IntegrationsSettingsPage';
 
-type SettingsTab = 'archive' | 'billing';
+type SettingsTab = 'archive' | 'billing' | 'integrations';
 
 export function SettingsPage() {
   const { t } = useI18n();
@@ -14,8 +15,11 @@ export function SettingsPage() {
       <nav className="flex gap-2 border-b border-slate-200 dark:border-slate-800">
         <TabButton active={tab === 'archive'} onClick={() => setTab('archive')} label={t('archive.settings.nav')} />
         <TabButton active={tab === 'billing'} onClick={() => setTab('billing')} label={t('billing.settings.nav')} />
+        <TabButton active={tab === 'integrations'} onClick={() => setTab('integrations')} label={t('integrations.settings.nav')} />
       </nav>
-      {tab === 'archive' ? <ArchiveSettingsPage /> : <BillingSettingsPage />}
+      {tab === 'archive' && <ArchiveSettingsPage />}
+      {tab === 'billing' && <BillingSettingsPage />}
+      {tab === 'integrations' && <IntegrationsSettingsPage />}
     </div>
   );
 }
