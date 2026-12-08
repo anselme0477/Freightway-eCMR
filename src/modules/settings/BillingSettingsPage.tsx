@@ -70,7 +70,7 @@ export function BillingSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PlanPricingCards currentPlan={plan} />
+      <PlanPricingCards currentPlan={plan} canManagePlan={canSave} />
       {usage && (
         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('billing.usage.title')}</h2>

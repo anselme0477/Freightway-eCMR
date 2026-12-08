@@ -12,7 +12,15 @@
 
 Legacy DB values `starter` / `professional` map to `start` / `plus` via `normalizePlan()` and SQL migration.
 
-Annual **15% discount** is UI-only until Stripe/Mollie checkout ships. Overage: **€15 / 100 e-CMRs** (tracked via `bonus_cmr_credits` + admin grants).
+Annual **15% discount** is reflected in checkout link pricing when you create annual Payment Links. Overage: **€15 / 100 e-CMRs** (tracked via `bonus_cmr_credits` + admin grants).
+
+## Checkout (Payment Links)
+
+Controlled by `VITE_BILLING_CHECKOUT_ENABLED` (default **off**). URLs live in `src/lib/planCheckout.ts` / `.env.example`.
+
+Owners see **Upgrade** on Settings → Billing; when enabled, buttons open Stripe/Mollie Payment Links in a new tab. Plan in the database still updates via super admin until webhooks ship.
+
+Full go-live steps: **`docs/DEPLOYMENT_BILLING_CHECKLIST.md`**.
 
 ## App wiring
 

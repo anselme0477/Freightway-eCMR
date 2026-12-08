@@ -1,5 +1,13 @@
 import { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
+import {
+  canOpenPlanCheckout,
+  isBillingCheckoutEnabled,
+  planActionKind,
+  planCheckoutUrl,
+  salesContactUrl,
+} from '../../lib/planCheckout';
 import {
   ANNUAL_DISCOUNT,
   OVERAGE_BUNDLE_CMR,
@@ -12,14 +20,47 @@ import {
 
 type PlanPricingCardsProps = {
   currentPlan: string;
+  canManagePlan?: boolean;
 };
 
 const PUBLIC_PLANS: Plan[] = ['start', 'plus', 'pro', 'enterprise'];
 
-export function PlanPricingCards({ currentPlan }: PlanPricingCardsProps) {
+export function PlanPricingCards({ currentPlan, canManagePlan = false }: PlanPricingCardsProps) {
   const { t } = useI18n();
   const [interval, setInterval] = useState<BillingInterval>('monthly');
+  const [notice, setNotice] = useState<string | null>(null);
   const active = normalizePlan(currentPlan);
+  const checkoutLive = isBillingCheckoutEnabled();
+
+  const onSelectPlan = (target: Plan) => {
+    setNotice(null);
+    const action = planActionKind(active, target);
+    if (action === 'current') return;
+
+    if (target === 'enterprise' && !canOpenPlanCheckout('enterprise', interval)) {
+      const sales = salesContactUrl();
+      if (sales) window.open(sales, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    if (!checkoutLive) {
+      setNotice(t('billing.pricing.checkoutDisabled'));
+      return;
+    }
+
+    const url = planCheckoutUrl(target, interval);
+    if (!url) {
+      setNotice(t('billing.pricing.checkoutSoon'));
+      return;
+    }
+
+    if (action === 'downgrade') {
+      setNotice(t('billing.pricing.downgradeSupport'));
+      return;
+    }
+
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <section className="space-y-4">
@@ -33,48 +74,79 @@ export function PlanPricingCards({ currentPlan }: PlanPricingCardsProps) {
           </span>
         </label>
       </div>
+
+      {!checkoutLive && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100">
+          {t('billing.pricing.checkoutDisabled')}
+        </p>
+      )}
+
       <p className="text-xs text-slate-500">
         {t('billing.pricing.overage', { price: OVERAGE_BUNDLE_EUR, count: OVERAGE_BUNDLE_CMR })}
       </p>
+
+      {active === 'trial' && canManagePlan && (
+        <p className="text-sm text-slate-600 dark:text-slate-400">{t('billing.pricing.trialUpgradeHint')}</p>
+      )}
+
       <div className="grid gap-3 md:grid-cols-2">
         {active === 'trial' && (
           <PlanCard
             title={t('plan.trial')}
             priceLabel={t('billing.pricing.freeTrial')}
             bullets={[t('billing.pricing.trialBullets')]}
-            current
+            action="current"
+            canManagePlan={canManagePlan}
+            onSelect={() => undefined}
           />
         )}
         {PUBLIC_PLANS.map((plan) => (
           <PlanCard
             key={plan}
+            plan={plan}
             title={t(`plan.${plan}`)}
             priceEur={PLAN_MONTHLY_EUR[plan]}
             bullets={[t(`billing.pricing.bullets.${plan}` as 'billing.pricing.bullets.start')]}
-            current={active === plan}
+            action={planActionKind(active, plan)}
             interval={interval}
+            canManagePlan={canManagePlan}
+            checkoutReady={canOpenPlanCheckout(plan, interval)}
+            onSelect={() => onSelectPlan(plan)}
           />
         ))}
       </div>
-      <p className="text-xs text-slate-500">{t('billing.pricing.checkoutHint')}</p>
+
+      {notice && <p className="text-sm text-slate-600 dark:text-slate-400">{notice}</p>}
+
+      <p className="text-xs text-slate-500">
+        {checkoutLive ? t('billing.pricing.checkoutHintLive') : t('billing.pricing.checkoutHint')}
+      </p>
     </section>
   );
 }
 
 function PlanCard({
+  plan,
   title,
   priceEur,
   priceLabel,
   bullets,
-  current,
+  action,
   interval = 'monthly',
+  canManagePlan,
+  checkoutReady,
+  onSelect,
 }: {
+  plan?: Plan;
   title: string;
   priceEur?: number;
   priceLabel?: string;
   bullets: string[];
-  current: boolean;
+  action: 'current' | 'upgrade' | 'downgrade' | 'same';
   interval?: BillingInterval;
+  canManagePlan: boolean;
+  checkoutReady?: boolean;
+  onSelect: () => void;
 }) {
   const { t } = useI18n();
   const monthly = priceEur ?? 0;
@@ -86,22 +158,49 @@ function PlanCard({
         ? `€${(monthly * (1 - ANNUAL_DISCOUNT)).toFixed(0)}/mo`
         : `€${monthly}/mo`);
 
+  const isEnterprise = plan === 'enterprise';
+  let cta: string | null = null;
+  if (canManagePlan && action !== 'current') {
+    if (action === 'upgrade') cta = t('billing.pricing.upgrade');
+    else if (action === 'downgrade') cta = t('billing.pricing.changePlan');
+    else cta = t('billing.pricing.selectPlan');
+  }
+
   return (
     <div
-      className={`rounded-xl border p-4 ${current ? 'border-ocean-500 bg-ocean-50/50 dark:bg-ocean-950/30' : 'border-slate-200 dark:border-slate-800'}`}
+      className={`flex flex-col rounded-xl border p-4 ${
+        action === 'current' ? 'border-ocean-500 bg-ocean-50/50 dark:bg-ocean-950/30' : 'border-slate-200 dark:border-slate-800'
+      }`}
     >
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="font-semibold text-slate-900 dark:text-white">{title}</h3>
-        {current && (
+        {action === 'current' && (
           <span className="text-xs font-semibold uppercase text-ocean-700 dark:text-ocean-300">{t('billing.pricing.current')}</span>
         )}
       </div>
       <p className="mt-2 text-2xl font-semibold">{display}</p>
-      <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-slate-600 dark:text-slate-400">
+      <ul className="mt-3 flex-1 list-disc space-y-1 pl-4 text-xs text-slate-600 dark:text-slate-400">
         {bullets.map((b) => (
           <li key={b}>{b}</li>
         ))}
       </ul>
+
+      {cta && (
+        <button
+          type="button"
+          onClick={onSelect}
+          className={`mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold ${
+            action === 'upgrade' || checkoutReady
+              ? 'bg-ocean-600 text-white hover:bg-ocean-700'
+              : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100'
+          }`}
+        >
+          {isEnterprise && !checkoutReady ? t('billing.pricing.contactSales') : cta}
+          {(action === 'upgrade' && checkoutReady) || isEnterprise ? (
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          ) : null}
+        </button>
+      )}
     </div>
   );
 }
