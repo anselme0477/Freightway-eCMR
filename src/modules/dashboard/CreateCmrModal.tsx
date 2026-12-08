@@ -10,6 +10,7 @@ import {
   type CmrParty,
 } from '../ecmr/cmrLegal';
 import { normalizePlate } from '../ecmr/format';
+import { assertCanCreateEcmr } from '../billing/ecmrUsageGate';
 import { insertEcmr, mergeRowIntoOrder, toEcmrInsert, updateEcmrDraft } from '../ecmr/ecmrRemote';
 import { fetchPartyAddresses, savePartyAddress, type PartyRole } from '../ecmr/partyAddressBook';
 import { ECMR_STATUSES, type EcmrOrder, type EcmrStatus } from '../ecmr/types';
@@ -153,6 +154,7 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
           null,
           null,
         );
+        await assertCanCreateEcmr();
         const row = await insertEcmr(toEcmrInsert(tenant.id, order, null));
         onSaved({ ...order, id: row.id });
       }

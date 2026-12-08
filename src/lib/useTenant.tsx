@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
+import { normalizePlan, type Plan } from './planConfig';
 
-export type Plan = 'starter' | 'professional' | 'enterprise';
+export type { Plan };
 export type AppRole = 'owner' | 'dispatcher' | 'driver';
 
 export type Tenant = {
@@ -17,7 +18,6 @@ type TenantValue = {
   loading: boolean;
   error: boolean;
   refresh: () => Promise<void>;
-  setPlan: (plan: Plan) => Promise<void>;
 };
 
 const TenantContext = createContext<TenantValue | null>(null);
@@ -38,6 +38,8 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
+
+    await supabase.rpc('ensure_profile');
 
     const { data: membership, error: membershipError } = await supabase
       .from('tenant_memberships')
@@ -66,27 +68,20 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
-    setTenant(data as Tenant);
+    setTenant({
+      ...(data as Tenant),
+      plan: normalizePlan((data as { plan: string }).plan),
+    });
     setRole(membership.role as AppRole);
     setError(false);
     setLoading(false);
-  }, []);
-
-  const setPlan = useCallback(async (plan: Plan) => {
-    const { error: rpcError } = await supabase.rpc('set_plan', { p_plan: plan });
-    if (rpcError) throw rpcError;
-    setTenant((current) => (current ? { ...current, plan } : current));
   }, []);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  return (
-    <TenantContext.Provider value={{ tenant, role, loading, error, refresh, setPlan }}>
-      {children}
-    </TenantContext.Provider>
-  );
+  return <TenantContext.Provider value={{ tenant, role, loading, error, refresh }}>{children}</TenantContext.Provider>;
 }
 
 export function useTenant() {
@@ -95,17 +90,4 @@ export function useTenant() {
   return context;
 }
 
-export const PLAN_ORDER: Plan[] = ['starter', 'professional', 'enterprise'];
-
-export function isModuleAllowed(module: 'trips' | 'driver' | 'dashboard' | 'esg' | 'whistleblower', plan: Plan): boolean {
-  switch (module) {
-    case 'trips':
-    case 'driver':
-    case 'dashboard':
-      return true;
-    case 'esg':
-      return plan === 'professional' || plan === 'enterprise';
-    case 'whistleblower':
-      return plan === 'enterprise';
-  }
-}
+export { isModuleAllowed } from './planFeatures';

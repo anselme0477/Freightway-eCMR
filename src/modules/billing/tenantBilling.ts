@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { normalizePlan } from '../../lib/planConfig';
 
 export type TenantBillingSettings = {
   companyLegalName: string | null;
@@ -53,12 +54,12 @@ export async function saveTenantBillingSettings(input: TenantBillingSettings): P
 export async function fetchTenantBillingUsage(): Promise<TenantBillingUsage> {
   const { data, error } = await supabase.rpc('get_tenant_billing_usage');
   if (error) {
-    return { cmrCountYear: 0, plan: 'starter', cmrLimitYear: 300 };
+    return { cmrCountYear: 0, plan: 'start', cmrLimitYear: 300 };
   }
   const row = (data ?? {}) as Record<string, unknown>;
   return {
     cmrCountYear: typeof row.cmr_count_year === 'number' ? row.cmr_count_year : Number(row.cmr_count_year ?? 0),
-    plan: typeof row.plan === 'string' ? row.plan : 'starter',
+    plan: typeof row.plan === 'string' ? normalizePlan(row.plan) : 'start',
     cmrLimitYear: typeof row.cmr_limit_year === 'number' ? row.cmr_limit_year : 300,
   };
 }

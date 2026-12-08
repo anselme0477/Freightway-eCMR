@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useTenant } from '../../lib/useTenant';
+import { isFeatureAllowed } from '../../lib/planFeatures';
 import {
   fetchTenantArchiveSettings,
   saveTenantArchiveSettings,
@@ -22,8 +23,10 @@ export function ArchiveSettingsPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const plan = tenant?.plan ?? 'starter';
-  const archiveAllowed = plan === 'professional' || plan === 'enterprise';
+  const plan = tenant?.plan ?? 'plus';
+  const archiveAllowed =
+    isFeatureAllowed(plan, 'feature.archiveStaging') ||
+    isFeatureAllowed(plan, 'feature.webhookArchive');
 
   useEffect(() => {
     void fetchTenantArchiveSettings().then((s) => {

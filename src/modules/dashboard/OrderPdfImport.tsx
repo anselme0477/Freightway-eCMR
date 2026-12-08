@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { FileSearch } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useTenant } from '../../lib/useTenant';
+import { isFeatureAllowed } from '../../lib/planFeatures';
 import { extractTextFromPdfFile } from '../import/extractPdfText';
 import { logPdfImport } from '../import/logPdfImport';
 import { parseTransportOrderText, type TransportOrderDraft } from '../import/parseTransportOrder';
@@ -18,8 +19,8 @@ export function OrderPdfImport({ onDraft }: OrderPdfImportProps) {
   const [hint, setHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const plan = tenant?.plan ?? 'starter';
-  const allowed = plan === 'professional' || plan === 'enterprise';
+  const plan = tenant?.plan ?? 'plus';
+  const allowed = isFeatureAllowed(plan, 'feature.pdfOrderImport');
 
   const onPick = () => inputRef.current?.click();
 

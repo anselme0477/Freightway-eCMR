@@ -1,5 +1,6 @@
 import { flushAuditQueue } from './auditQueue';
 import { insertEcmrAuditLog } from './ecmrAudit';
+import { assertCanCreateEcmr } from '../billing/ecmrUsageGate';
 import { insertEcmr, saveEcmrSignature, toEcmrInsert, uploadEcmrPhoto } from './ecmrRemote';
 import {
   readPendingSubmissions,
@@ -21,6 +22,7 @@ export type DriverSyncResult = {
 
 async function syncOneSubmission(tenantId: string, entry: PendingSubmission): Promise<EcmrOrder> {
   const photoFile = entry.photo ? await storedPhotoToFile(entry.photo) : null;
+  await assertCanCreateEcmr();
   const documentUrl = photoFile ? await uploadEcmrPhoto(photoFile, tenantId) : null;
   const row = await insertEcmr(toEcmrInsert(tenantId, entry.order, documentUrl));
   return {

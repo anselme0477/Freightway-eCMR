@@ -78,14 +78,16 @@ supabase/migrations/      # Schema: tenants, trips, ecmrs, whistleblower, audit,
 | Hash | Page | Plan |
 |------|------|------|
 | `#` / trips | Trips | all |
-| `#driver` | Driver | starter+ |
-| `#driver/sign` | Sign | starter+ |
+| `#driver` | Driver | plus+ (trial included) |
+| `#driver/sign` | Sign | plus+ |
 | `#dashboard` | Dispatcher dashboard | all |
-| `#esg` | ESG | professional, enterprise |
+| `#esg` | ESG | plus+ |
 | `#whistleblower` | Whistleblower admin | enterprise |
+| `#settings` | Archive, billing, integrations | owner/dispatcher |
+| `#super-admin` | Platform owner dashboard | `profiles.is_super_admin` |
 | `#report?slug=…` | Public whistleblower report | ungated |
 
-Plans: `starter` | `professional` | `enterprise` — loaded from `tenants` via `TenantProvider` (`set_plan` RPC). Module locks in `isModuleAllowed()` in `useTenant.tsx`.
+Plans: `trial` | `start` | `plus` | `pro` | `enterprise` — from `tenants.plan` via `TenantProvider` + `normalizePlan()`. Gates in `src/lib/planFeatures.ts`. See `docs/PLATFORM_BILLING.md`. Owner `set_plan` is disabled (super admin / billing webhooks).
 
 **Note:** Demo tenant id is fixed in `useTenant.tsx` (`TENANT_ID`). Multi-tenant auth may need product work later.
 
@@ -120,7 +122,8 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 
 ### Next (fill in with owner — edit this list each sprint)
 
-- [ ] Run Milestone H SQL + test PDF import & calendar links
+- [ ] Run `20261209000000_platform_plans_super_admin.sql` + promote super admin + smoke `#super-admin`
+- [ ] Wire Stripe/Mollie → `platform_payment_events`
 - [ ] Schedule `purge_expired_staging_files()` (daily)
 
 ## Conventions for AI edits

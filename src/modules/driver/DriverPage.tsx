@@ -7,6 +7,7 @@ import { captureLocation } from '../ecmr/geo';
 import { insertEcmrAuditLog } from '../ecmr/ecmrAudit';
 import { queueAuditLog, useAuditQueueSync } from '../ecmr/auditQueue';
 import { syncDriverOutbox, pendingOutboxCounts } from '../ecmr/driverSync';
+import { assertCanCreateEcmr } from '../billing/ecmrUsageGate';
 import { insertEcmr, toEcmrInsert, uploadEcmrPhoto } from '../ecmr/ecmrRemote';
 import { enqueueSubmission, photoFileToStored } from '../ecmr/pendingSubmissions';
 import { buildFieldNote, type FieldNoteDraft } from '../ecmr/fieldNotes';
@@ -140,6 +141,7 @@ export function DriverPage() {
     if (!tenant) return;
     setPhase({ kind: 'uploading', order });
     try {
+      await assertCanCreateEcmr();
       const documentUrl = photo ? await uploadEcmrPhoto(photo, tenant.id) : null;
       const row = await insertEcmr(toEcmrInsert(tenant.id, order, documentUrl));
       const saved = { ...order, id: row.id, documentUrls: documentUrl ? [documentUrl] : order.documentUrls };

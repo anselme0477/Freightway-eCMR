@@ -45,10 +45,26 @@ export async function deliverEcmrArchiveWebhook(order: EcmrOrder, exportHash: st
     headers['X-Freightway-Signature'] = await hmacSha256Hex(webhookSecret, body);
   }
 
-  const response = await fetch(webhookUrl, { method: 'POST', headers, body });
-  if (!response.ok) {
-    throw new Error(`Webhook returned ${response.status}`);
+  try {
+    const response = await fetch(webhookUrl, { method: 'POST', headers, body });
+    if (!response.ok) {
+      throw new Error(`Webhook returned ${response.status}`);
+    }
+    await supabase.rpc('mark_ecmr_staging_delivered', { p_ecmr_id: order.id });
+    await supabase.rpc('log_integration_delivery', {
+      p_channel: 'webhook',
+      p_ecmr_id: order.id,
+      p_status: 'ok',
+      p_error_message: null,
+    });
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : 'Webhook delivery failed';
+    await supabase.rpc('log_integration_delivery', {
+      p_channel: 'webhook',
+      p_ecmr_id: order.id,
+      p_status: 'error',
+      p_error_message: message,
+    });
+    throw cause;
   }
-
-  await supabase.rpc('mark_ecmr_staging_delivered', { p_ecmr_id: order.id });
 }

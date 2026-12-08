@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CalendarPlus } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useTenant } from '../../lib/useTenant';
+import { isFeatureAllowed } from '../../lib/planFeatures';
 import { buildGoogleCalendarTemplateUrl, parseDateFromPlaceText } from '../integrations/googleCalendar';
 import { fetchTenantIntegrationSettings } from '../integrations/tenantIntegrations';
 import type { EcmrOrder } from '../ecmr/types';
@@ -13,7 +14,7 @@ type EcmrCalendarLinksProps = {
 export function EcmrCalendarLinks({ order }: EcmrCalendarLinksProps) {
   const { t } = useI18n();
   const { tenant } = useTenant();
-  const plan = tenant?.plan ?? 'starter';
+  const plan = tenant?.plan ?? 'plus';
   const [enabled, setEnabled] = useState(false);
   const [minutes, setMinutes] = useState(120);
 
@@ -24,7 +25,7 @@ export function EcmrCalendarLinks({ order }: EcmrCalendarLinksProps) {
     });
   }, []);
 
-  if (!enabled || (plan !== 'professional' && plan !== 'enterprise')) return null;
+  if (!enabled || !isFeatureAllowed(plan, 'feature.googleCalendar')) return null;
 
   const loadingFallback = new Date(Date.now() + 24 * 60 * 60 * 1000);
   loadingFallback.setHours(8, 0, 0, 0);

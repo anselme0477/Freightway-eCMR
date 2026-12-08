@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useTenant } from '../../lib/useTenant';
+import { isFeatureAllowed } from '../../lib/planFeatures';
 import {
   fetchTenantIntegrationSettings,
   saveTenantIntegrationSettings,
@@ -10,8 +11,8 @@ import {
 export function IntegrationsSettingsPage() {
   const { t } = useI18n();
   const { tenant, role } = useTenant();
-  const plan = tenant?.plan ?? 'starter';
-  const calendarAllowed = plan === 'professional' || plan === 'enterprise';
+  const plan = tenant?.plan ?? 'plus';
+  const calendarAllowed = isFeatureAllowed(plan, 'feature.googleCalendar');
 
   const [calendarEnabled, setCalendarEnabled] = useState(false);
   const [defaultEventMinutes, setDefaultEventMinutes] = useState(120);

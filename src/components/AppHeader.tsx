@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../lib/AuthProvider';
 import { useI18n, type TranslationKey } from '../i18n/I18nProvider';
-import { useTenant, isModuleAllowed, PLAN_ORDER, type Plan } from '../lib/useTenant';
+import { useTenant, isModuleAllowed } from '../lib/useTenant';
+import { useSuperAdmin } from '../lib/useSuperAdmin';
 import { useRouter } from '../lib/router';
 import { BarChart3, LayoutDashboard, Lock, Settings, Shield, Smartphone, Truck } from 'lucide-react';
 import { useTheme } from '../lib/theme';
@@ -24,9 +25,10 @@ export function AppHeader() {
   const { theme, toggle } = useTheme();
   const { route, navigate } = useRouter();
   const { signOut } = useAuth();
-  const { tenant, role, setPlan } = useTenant();
+  const { tenant, role } = useTenant();
+  const { isSuperAdmin } = useSuperAdmin();
 
-  const plan = tenant?.plan ?? 'enterprise';
+  const plan = tenant?.plan ?? 'plus';
 
   const navItems = useMemo(
     () =>
@@ -41,14 +43,6 @@ export function AppHeader() {
   const handleNavClick = (id: ModuleId, allowed: boolean) => {
     if (!allowed) return;
     navigate(id);
-  };
-
-  const handlePlanChange = async (next: Plan) => {
-    try {
-      await setPlan(next);
-    } catch {
-      // ignore — tenant context will reflect DB state on next refresh
-    }
   };
 
   return (
@@ -93,9 +87,26 @@ export function AppHeader() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="sr-only" htmlFor="plan-select">
-            {t('plan.label')}
-          </label>
+          {tenant && (
+            <button
+              type="button"
+              onClick={() => navigate('settings')}
+              className="hidden rounded-full border border-slate-300 px-2.5 py-1 text-xs font-semibold uppercase text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 sm:inline-flex"
+            >
+              {t(`plan.${plan}` as TranslationKey)}
+            </button>
+          )}
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => navigate('super-admin')}
+              className={`hidden rounded-md border px-2 py-1.5 text-xs font-semibold sm:inline-flex ${
+                route === 'super-admin' ? 'border-ocean-500 text-ocean-700' : 'border-slate-300 text-slate-700'
+              }`}
+            >
+              {t('superadmin.nav')}
+            </button>
+          )}
           {(role === 'owner' || role === 'dispatcher') && (
           <button
             type="button"
@@ -111,21 +122,6 @@ export function AppHeader() {
             <span className="sr-only">{t('settings.nav')}</span>
           </button>
           )}
-          {role === 'owner' && (
-          <select
-            id="plan-select"
-            value={plan}
-            onChange={(e) => void handlePlanChange(e.target.value as Plan)}
-            className="hidden h-9 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-ocean-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:block"
-          >
-            {PLAN_ORDER.map((p) => (
-              <option key={p} value={p}>
-                {t(`plan.${p}` as TranslationKey)}
-              </option>
-            ))}
-          </select>
-          )}
-
           <button
             type="button"
             onClick={() => void signOut()}

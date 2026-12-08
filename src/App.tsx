@@ -15,13 +15,16 @@ import { TrackPage } from './modules/public/TrackPage';
 import { VerifyPage } from './modules/public/VerifyPage';
 import { parsePublicTrackHash, parsePublicVerifyHash } from './modules/public/publicRoutes';
 import { SettingsPage } from './modules/settings/SettingsPage';
+import { SuperAdminPage } from './modules/superadmin/SuperAdminPage';
+import { useSuperAdmin } from './lib/useSuperAdmin';
 import { Lock } from 'lucide-react';
 
 export default function App() {
   const { t } = useI18n();
   const { route } = useRouter();
   const { tenant, loading } = useTenant();
-  const plan = tenant?.plan ?? 'enterprise';
+  const plan = tenant?.plan ?? 'plus';
+  const { isSuperAdmin, loading: superLoading } = useSuperAdmin();
 
   const reportParams = parseReportHash();
   if (reportParams) {
@@ -55,7 +58,7 @@ export default function App() {
     );
   }
 
-  if (loading) {
+  if (loading || superLoading) {
     return (
       <div className="min-h-screen">
         <AppHeader />
@@ -84,6 +87,9 @@ export default function App() {
         return <WbPage />;
       case 'settings':
         return <SettingsPage />;
+      case 'super-admin':
+        if (!isSuperAdmin) return <LockedModule messageKey="superadmin.denied" />;
+        return <SuperAdminPage />;
       case 'trips':
       default:
         return <TripsPage />;
@@ -98,14 +104,14 @@ export default function App() {
   );
 }
 
-function LockedModule() {
+function LockedModule({ messageKey = 'nav.locked' }: { messageKey?: 'nav.locked' | 'superadmin.denied' }) {
   const { t } = useI18n();
   return (
     <div className="flex flex-col items-center gap-3 py-16 text-center">
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600">
         <Lock className="h-6 w-6" aria-hidden="true" />
       </span>
-      <p className="max-w-sm text-sm text-slate-600 dark:text-slate-400">{t('nav.locked')}</p>
+      <p className="max-w-sm text-sm text-slate-600 dark:text-slate-400">{t(messageKey)}</p>
     </div>
   );
 }

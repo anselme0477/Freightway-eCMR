@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FileCode, Save } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useTenant } from '../../lib/useTenant';
+import { isFeatureAllowed } from '../../lib/planFeatures';
 import { downloadEcmrUblInvoice } from '../billing/downloadUbl';
 import { fetchEcmrFreightBilling, saveEcmrFreightBilling } from '../billing/ecmrFreight';
 import type { EcmrOrder } from '../ecmr/types';
@@ -13,8 +14,8 @@ type EcmrFreightPanelProps = {
 export function EcmrFreightPanel({ order }: EcmrFreightPanelProps) {
   const { t } = useI18n();
   const { tenant } = useTenant();
-  const plan = tenant?.plan ?? 'starter';
-  const ublAllowed = plan === 'professional' || plan === 'enterprise';
+  const plan = tenant?.plan ?? 'plus';
+  const ublAllowed = isFeatureAllowed(plan, 'feature.ublExport');
 
   const [price, setPrice] = useState('');
   const [vat, setVat] = useState('21');

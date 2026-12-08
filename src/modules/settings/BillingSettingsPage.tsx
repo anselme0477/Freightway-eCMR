@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useTenant } from '../../lib/useTenant';
+import { isFeatureAllowed } from '../../lib/planFeatures';
+import { PlanPricingCards } from '../billing/PlanPricingCards';
 import {
   fetchTenantBillingSettings,
   fetchTenantBillingUsage,
@@ -12,8 +14,8 @@ import {
 export function BillingSettingsPage() {
   const { t } = useI18n();
   const { tenant, role } = useTenant();
-  const plan = tenant?.plan ?? 'starter';
-  const peppolAllowed = plan === 'professional' || plan === 'enterprise';
+  const plan = tenant?.plan ?? 'plus';
+  const peppolAllowed = isFeatureAllowed(plan, 'feature.peppolSettings');
 
   const [usage, setUsage] = useState<TenantBillingUsage | null>(null);
   const [companyLegalName, setCompanyLegalName] = useState('');
@@ -68,6 +70,7 @@ export function BillingSettingsPage() {
 
   return (
     <div className="space-y-6">
+      <PlanPricingCards currentPlan={plan} />
       {usage && (
         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('billing.usage.title')}</h2>
