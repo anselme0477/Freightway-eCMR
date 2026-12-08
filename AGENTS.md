@@ -113,15 +113,15 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 | **B** | CMR boxes 1–24, dispatcher create/duplicate | **Done** (see `docs/MILESTONE_B.md`) |
 | **C** | Audit hash/IP, PDF v2 bilingual | **Done** (see `docs/MILESTONE_C.md`) |
 | **D** | Driver offline hardening → Android | **Done** (see `docs/MILESTONE_D.md`) |
-| **E** | `/track`, `/verify`, public pages | Planned |
+| **E** | `/track`, `/verify`, public pages | **Done** (see `docs/MILESTONE_E.md`) |
 | **F** | BYO storage, GDPR staging TTL | Planned |
 | **G** | UBL/Peppol, billing tiers | Planned |
 | **H** | OCR import, Google Calendar | Planned |
 
 ### Next (fill in with owner — edit this list each sprint)
 
-- [ ] Smoke-test driver outbox sync + PWA install on Android Chrome
-- [ ] Milestone E: `/track`, `/verify` public pages
+- [ ] Run Milestone E SQL + test `#track` / `#verify` logged out
+- [ ] Milestone F: BYO storage, GDPR staging TTL
 
 ## Conventions for AI edits
 

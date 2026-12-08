@@ -13,6 +13,7 @@ import { EcmrLocationMap } from './EcmrLocationMap';
 import { EcmrFieldNotes } from './EcmrFieldNotes';
 import { TruckNavLauncher } from '../driver/TruckNavLauncher';
 import { EcmrAuditTrail } from './EcmrAuditTrail';
+import { PublicTrackLink } from './PublicTrackLink';
 
 type EcmrDetailDrawerProps = {
   order: EcmrOrder;
@@ -145,6 +146,7 @@ export function EcmrDetailDrawer({
               <Download className="h-4 w-4" aria-hidden="true" />
               {t('dash.drawer.downloadPdf')}
             </button>
+            <PublicTrackLink referenceNumber={order.referenceNumber} />
           </section>
 
           <section

@@ -10,6 +10,10 @@ import { EsgPage } from './modules/esg/EsgPage';
 import { WbPage } from './modules/whistleblower/WbPage';
 import { WbReportPage } from './modules/whistleblower/WbReportPage';
 import { parseReportHash } from './modules/whistleblower/types';
+import { PublicShell } from './modules/public/PublicShell';
+import { TrackPage } from './modules/public/TrackPage';
+import { VerifyPage } from './modules/public/VerifyPage';
+import { parsePublicTrackHash, parsePublicVerifyHash } from './modules/public/publicRoutes';
 import { Lock } from 'lucide-react';
 
 export default function App() {
@@ -18,7 +22,6 @@ export default function App() {
   const { tenant, loading } = useTenant();
   const plan = tenant?.plan ?? 'enterprise';
 
-  // Employee report page is accessible via #report?slug=... — no plan gating
   const reportParams = parseReportHash();
   if (reportParams) {
     return (
@@ -27,6 +30,27 @@ export default function App() {
           <WbReportPage slug={reportParams.slug} />
         </main>
       </div>
+    );
+  }
+
+  const trackParams = parsePublicTrackHash();
+  if (trackParams) {
+    const ref = trackParams === 'track-empty' ? '' : trackParams.ref;
+    return (
+      <PublicShell title={t('public.track.title')}>
+        <TrackPage initialRef={ref} />
+      </PublicShell>
+    );
+  }
+
+  const verifyParams = parsePublicVerifyHash();
+  if (verifyParams) {
+    const ref = verifyParams === 'verify-empty' ? '' : verifyParams.ref;
+    const hash = verifyParams === 'verify-empty' ? '' : verifyParams.hash;
+    return (
+      <PublicShell title={t('public.verify.title')}>
+        <VerifyPage initialRef={ref} initialHash={hash} />
+      </PublicShell>
     );
   }
 

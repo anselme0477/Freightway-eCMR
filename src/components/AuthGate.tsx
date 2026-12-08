@@ -8,9 +8,14 @@ type Mode = 'signIn' | 'signUp' | 'onboard';
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const { session, loading: authLoading } = useAuth();
   const hash = window.location.hash.replace(/^#/, '');
-  const isPublicReport = hash.startsWith('report');
+  const isPublic =
+    hash.startsWith('report') ||
+    hash === 'track' ||
+    hash.startsWith('track?') ||
+    hash === 'verify' ||
+    hash.startsWith('verify?');
 
-  if (isPublicReport) return <>{children}</>;
+  if (isPublic) return <>{children}</>;
   if (authLoading) return <AuthShell messageKey="common.loading" />;
   if (!session) return <AuthForm initialMode="signIn" />;
   return <TenantOnboardingGate>{children}</TenantOnboardingGate>;
