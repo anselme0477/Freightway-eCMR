@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useAuth } from './AuthProvider';
 import { supabase } from './supabase';
 import { normalizePlan, type Plan } from './planConfig';
 
@@ -23,6 +24,7 @@ type TenantValue = {
 const TenantContext = createContext<TenantValue | null>(null);
 
 export function TenantProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
@@ -41,13 +43,11 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
     await supabase.rpc('ensure_profile');
 
-    const { data: membership, error: membershipError } = await supabase
-      .from('tenant_memberships')
-      .select('role, tenant_id')
-      .eq('user_id', authData.user.id)
-      .maybeSingle();
+    const membership = await resolveActiveMembership(authData.user.id);
+    const tenantId = membership?.tenantId ?? null;
+    const membershipRole = membership?.role ?? null;
 
-    if (membershipError || !membership) {
+    if (!tenantId || !membershipRole) {
       setTenant(null);
       setRole(null);
       setError(false);
@@ -58,7 +58,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     const { data, error: queryError } = await supabase
       .from('tenants')
       .select('id, name, slug, plan')
-      .eq('id', membership.tenant_id)
+      .eq('id', tenantId)
       .maybeSingle();
 
     if (queryError || !data) {
@@ -72,14 +72,14 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       ...(data as Tenant),
       plan: normalizePlan((data as { plan: string }).plan),
     });
-    setRole(membership.role as AppRole);
+    setRole(membershipRole);
     setError(false);
     setLoading(false);
   }, []);
 
   useEffect(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh, user?.id]);
 
   return <TenantContext.Provider value={{ tenant, role, loading, error, refresh }}>{children}</TenantContext.Provider>;
 }
@@ -88,6 +88,33 @@ export function useTenant() {
   const context = useContext(TenantContext);
   if (!context) throw new Error('useTenant must be used inside TenantProvider');
   return context;
+}
+
+async function resolveActiveMembership(userId: string): Promise<{ tenantId: string; role: AppRole } | null> {
+  const { data: ctxRows, error: ctxError } = await supabase.rpc('get_my_app_context');
+  if (!ctxError && ctxRows) {
+    const row = Array.isArray(ctxRows) ? ctxRows[0] : ctxRows;
+    if (row && typeof row === 'object') {
+      const entry = row as { tenant_id?: string; role?: string };
+      if (entry.tenant_id && entry.role) {
+        return { tenantId: entry.tenant_id, role: entry.role as AppRole };
+      }
+    }
+  }
+
+  const { data: rows, error } = await supabase
+    .from('tenant_memberships')
+    .select('role, tenant_id, created_at')
+    .eq('user_id', userId)
+    .eq('status', 'active')
+    .is('revoked_at', null)
+    .order('created_at', { ascending: false });
+
+  if (error || !rows?.length) return null;
+  const driverRow = rows.find((row) => row.role === 'driver');
+  const pick = driverRow ?? rows[0];
+  if (!pick?.tenant_id || !pick.role) return null;
+  return { tenantId: pick.tenant_id, role: pick.role as AppRole };
 }
 
 export { isModuleAllowed } from './planFeatures';

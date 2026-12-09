@@ -1,4 +1,5 @@
 import { AppHeader } from './components/AppHeader';
+import { InviteLinkWrongAccountBanner } from './components/InviteLinkWrongAccountBanner';
 import { RoleDefaultRoute } from './components/RoleDefaultRoute';
 import { useI18n } from './i18n/I18nProvider';
 import { isModuleAllowed, useTenant } from './lib/useTenant';
@@ -109,6 +110,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <RoleDefaultRoute role={role} loading={loading} />
+      <InviteLinkWrongAccountBanner />
       <AppHeader />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">{renderPage()}</main>
     </div>

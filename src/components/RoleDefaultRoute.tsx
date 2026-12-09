@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import type { AppRole } from '../lib/useTenant';
 import { useRouter } from '../lib/router';
 
+const DRIVER_ROUTES = new Set(['driver', 'driver/sign']);
+
 type Props = {
   role: AppRole | null;
   loading: boolean;
@@ -12,14 +14,16 @@ export function RoleDefaultRoute({ role, loading }: Props) {
 
   useEffect(() => {
     if (loading || !role) return;
-    const hash = window.location.hash.replace(/^#/, '');
-    const pathOnly = hash.split('?')[0] ?? '';
-    if (pathOnly && pathOnly !== 'dashboard') return;
 
     if (role === 'driver') {
-      navigate('driver');
+      if (!DRIVER_ROUTES.has(route)) {
+        navigate('driver');
+      }
       return;
     }
+
+    const hash = window.location.hash.replace(/^#/, '');
+    const pathOnly = hash.split('?')[0] ?? '';
     if (!pathOnly) {
       navigate('dashboard');
     }

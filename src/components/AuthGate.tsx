@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { useAuth } from '../lib/AuthProvider';
 import { useI18n } from '../i18n/I18nProvider';
+import { formatJoinCodeError, formatSignInError } from '../lib/authErrors';
 import { acceptJoinCode } from '../lib/teamRemote';
 import { clearPendingJoinCode, readPendingJoinCode } from '../lib/joinCodeStorage';
 import { supabase } from '../lib/supabase';
@@ -61,6 +62,9 @@ function TenantOnboardingGate({ children }: { children: React.ReactNode }) {
 function PostAuthSetup() {
   const portal = readPortal();
   const pendingCode = readPendingJoinCode();
+  if (pendingCode) {
+    savePortal('driver');
+  }
   if (portal === 'driver' || pendingCode) {
     return <JoinCompanyForm initialCode={pendingCode ?? ''} />;
   }
@@ -142,6 +146,12 @@ function AuthForm({ initialMode, portal }: { initialMode: Mode; portal: AuthPort
         await signIn(email.trim(), password);
       } else if (mode === 'signUp') {
         await signUp(email.trim(), password);
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData.session) {
+          setError(t('auth.signUpCheckEmail'));
+          setMode('signIn');
+          return;
+        }
         if (portal === 'driver') {
           setMode('join');
         } else {
@@ -154,8 +164,8 @@ function AuthForm({ initialMode, portal }: { initialMode: Mode; portal: AuthPort
         if (rpcError) throw rpcError;
         window.location.reload();
       }
-    } catch {
-      setError(t('auth.error'));
+    } catch (err) {
+      setError(formatSignInError(err, t));
     } finally {
       setBusy(false);
     }
@@ -167,6 +177,11 @@ function AuthForm({ initialMode, portal }: { initialMode: Mode; portal: AuthPort
 
   return (
     <AuthCard>
+      {portal === 'driver' && (
+        <p className="mb-3 inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          {t('auth.driver.portalBadge')}
+        </p>
+      )}
       <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{title}</h1>
       <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>
 
@@ -263,7 +278,7 @@ function AuthForm({ initialMode, portal }: { initialMode: Mode; portal: AuthPort
 
 function JoinCompanyForm({ initialCode, onBack }: { initialCode: string; onBack?: () => void }) {
   const { t } = useI18n();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const [code, setCode] = useState(initialCode);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -277,8 +292,8 @@ function JoinCompanyForm({ initialCode, onBack }: { initialCode: string; onBack?
       clearPendingJoinCode();
       sessionStorage.removeItem(UNLOCK_KEY);
       window.location.reload();
-    } catch {
-      setError(t('auth.join.error'));
+    } catch (err) {
+      setError(formatJoinCodeError(err, t));
     } finally {
       setBusy(false);
     }
@@ -286,8 +301,19 @@ function JoinCompanyForm({ initialCode, onBack }: { initialCode: string; onBack?
 
   return (
     <AuthCard>
+      <p className="mb-3 inline-block rounded-full bg-ocean-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ocean-800 dark:bg-ocean-950 dark:text-ocean-200">
+        {t('auth.driver.portalBadge')}
+      </p>
       <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{t('auth.join.title')}</h1>
       <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('auth.join.subtitle')}</p>
+      <p className="mt-2 rounded-lg border border-ocean-200 bg-ocean-50/80 px-3 py-2 text-xs text-ocean-900 dark:border-ocean-800 dark:bg-ocean-950/40 dark:text-ocean-100">
+        {t('auth.join.driverOnlyHint')}
+      </p>
+      {user?.email && (
+        <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">
+          {t('auth.join.signedInAs', { email: user.email })}
+        </p>
+      )}
       <form className="mt-6 space-y-4" onSubmit={(e) => void onSubmit(e)}>
         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
           {t('auth.join.code')}

@@ -24,8 +24,11 @@ export function AppHeader() {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
   const { route, navigate } = useRouter();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const { tenant, role } = useTenant();
+
+  const roleLabelKey: TranslationKey | null =
+    role === 'owner' ? 'auth.role.owner' : role === 'dispatcher' ? 'auth.role.dispatcher' : role === 'driver' ? 'auth.role.driver' : null;
   const { isSuperAdmin } = useSuperAdmin();
 
   const plan = tenant?.plan ?? 'plus';
@@ -90,7 +93,16 @@ export function AppHeader() {
         </div>
 
         <div className="flex items-center gap-2">
-          {tenant && (
+          {roleLabelKey && (
+            <span
+              className="hidden max-w-[10rem] truncate rounded-full border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300 lg:inline"
+              title={user?.email ?? undefined}
+            >
+              {t(roleLabelKey)}
+              {user?.email ? ` · ${user.email.split('@')[0]}` : ''}
+            </span>
+          )}
+          {tenant && role !== 'driver' && (
             <button
               type="button"
               onClick={() => navigate('settings')}

@@ -43,8 +43,10 @@ export function TeamSettingsPage() {
       const code = await rotateDriverJoinCode();
       setJoinCode(code);
       setMessage(t('team.codeRotated'));
-    } catch {
-      setError(t('team.codeError'));
+    } catch (err) {
+      const detail =
+        err && typeof err === 'object' && 'message' in err && typeof err.message === 'string' ? err.message : '';
+      setError(detail ? `${t('team.codeError')} (${detail})` : t('team.codeError'));
     }
   };
 
@@ -86,6 +88,17 @@ export function TeamSettingsPage() {
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('team.join.title')}</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">{t('team.join.subtitle')}</p>
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t('team.join.stepsTitle')}</h3>
+        <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-400">
+          <li>{t('team.dispatcher.step1')}</li>
+          <li>{t('team.dispatcher.step2')}</li>
+          <li>{t('team.dispatcher.step3')}</li>
+          <li>{t('team.dispatcher.step4')}</li>
+        </ol>
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+          {t('team.join.warningDispatcher')}
+        </p>
+        <p className="text-xs text-slate-500 dark:text-slate-500">{t('team.resetPinHint')}</p>
         <button
           type="button"
           onClick={() => void handleRotate()}
