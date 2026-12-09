@@ -8,7 +8,7 @@ export type LiveSyncStatus = 'loading' | 'ready' | 'error';
 
 const FLASH_MS = 1600;
 
-export function useLiveEcmrs(): { status: LiveSyncStatus; retry: () => void; flashedIds: ReadonlySet<string> } {
+export function useLiveEcmrs(enabled = true): { status: LiveSyncStatus; retry: () => void; flashedIds: ReadonlySet<string> } {
   const { orders, ingestOrders, replaceOrders } = useEcmrStore();
   const ordersRef = useRef<EcmrOrder[]>(orders);
   const [status, setStatus] = useState<LiveSyncStatus>('loading');
@@ -26,6 +26,7 @@ export function useLiveEcmrs(): { status: LiveSyncStatus; retry: () => void; fla
   }, [flashedIds]);
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     const findExisting = (id: string) => ordersRef.current.find((order) => order.id === id);
 
@@ -55,7 +56,7 @@ export function useLiveEcmrs(): { status: LiveSyncStatus; retry: () => void; fla
       active = false;
       void supabase.removeChannel(channel);
     };
-  }, [attempt, ingestOrders, replaceOrders]);
+  }, [enabled, attempt, ingestOrders, replaceOrders]);
 
   const retry = useCallback(() => setAttempt((count) => count + 1), []);
 

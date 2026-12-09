@@ -48,6 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    sessionStorage.removeItem('fw-driver-pin-unlocked');
+    sessionStorage.removeItem('fw-auth-portal');
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   }, []);

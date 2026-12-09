@@ -1,23 +1,29 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { useAuth } from '../lib/AuthProvider';
 import { useI18n } from '../i18n/I18nProvider';
+import { acceptJoinCode } from '../lib/teamRemote';
+import { clearPendingJoinCode, readPendingJoinCode } from '../lib/joinCodeStorage';
 import { supabase } from '../lib/supabase';
 
-type Mode = 'signIn' | 'signUp' | 'onboard';
+const PORTAL_KEY = 'fw-auth-portal';
+export type AuthPortal = 'company' | 'driver';
+
+type Mode = 'signIn' | 'signUp' | 'onboard' | 'join';
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const { session, loading: authLoading } = useAuth();
   const hash = window.location.hash.replace(/^#/, '');
+  const pathOnly = hash.split('?')[0] ?? '';
   const isPublic =
-    hash.startsWith('report') ||
-    hash === 'track' ||
-    hash.startsWith('track?') ||
-    hash === 'verify' ||
-    hash.startsWith('verify?');
+    pathOnly.startsWith('report') ||
+    pathOnly === 'track' ||
+    pathOnly.startsWith('track') ||
+    pathOnly === 'verify' ||
+    pathOnly.startsWith('verify');
 
   if (isPublic) return <>{children}</>;
   if (authLoading) return <AuthShell messageKey="common.loading" />;
-  if (!session) return <AuthForm initialMode="signIn" />;
+  if (!session) return <AuthPortalShell />;
   return <TenantOnboardingGate>{children}</TenantOnboardingGate>;
 }
 
@@ -36,13 +42,9 @@ function TenantOnboardingGate({ children }: { children: React.ReactNode }) {
         }
         return;
       }
-      const { data, error } = await supabase
-        .from('tenant_memberships')
-        .select('id')
-        .eq('user_id', user.id)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc('user_has_active_membership');
       if (active) {
-        setHasMembership(!error && !!data);
+        setHasMembership(!error && data === true);
         setChecking(false);
       }
     })();
@@ -52,20 +54,68 @@ function TenantOnboardingGate({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   if (checking) return <AuthShell messageKey="common.loading" />;
-  if (!hasMembership) return <AuthForm initialMode="onboard" />;
+  if (!hasMembership) return <PostAuthSetup />;
   return <>{children}</>;
 }
 
-function AuthShell({ messageKey }: { messageKey: 'common.loading' }) {
-  const { t } = useI18n();
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-slate-950">
-      <p className="text-sm text-slate-600 dark:text-slate-400">{t(messageKey)}</p>
-    </div>
-  );
+function PostAuthSetup() {
+  const portal = readPortal();
+  const pendingCode = readPendingJoinCode();
+  if (portal === 'driver' || pendingCode) {
+    return <JoinCompanyForm initialCode={pendingCode ?? ''} />;
+  }
+  return <AuthForm initialMode="onboard" portal="company" />;
 }
 
-function AuthForm({ initialMode }: { initialMode: Mode }) {
+function AuthPortalShell() {
+  const { t } = useI18n();
+  const [portal, setPortal] = useState<AuthPortal | null>(() => readPortal());
+  const pendingCode = readPendingJoinCode();
+
+  useEffect(() => {
+    if (pendingCode) {
+      savePortal('driver');
+      setPortal('driver');
+    }
+  }, [pendingCode]);
+
+  if (!portal) {
+    return (
+      <AuthCard>
+        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{t('auth.portal.title')}</h1>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('auth.portal.subtitle')}</p>
+        <div className="mt-6 grid gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              savePortal('company');
+              setPortal('company');
+            }}
+            className="rounded-lg border border-ocean-600 px-4 py-3 text-left hover:bg-ocean-50 dark:hover:bg-ocean-950/30"
+          >
+            <span className="block font-semibold text-slate-900 dark:text-white">{t('auth.portal.company')}</span>
+            <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">{t('auth.portal.companyHint')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              savePortal('driver');
+              setPortal('driver');
+            }}
+            className="rounded-lg border border-slate-300 px-4 py-3 text-left hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800"
+          >
+            <span className="block font-semibold text-slate-900 dark:text-white">{t('auth.portal.driver')}</span>
+            <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">{t('auth.portal.driverHint')}</span>
+          </button>
+        </div>
+      </AuthCard>
+    );
+  }
+
+  return <AuthForm initialMode="signIn" portal={portal} />;
+}
+
+function AuthForm({ initialMode, portal }: { initialMode: Mode; portal: AuthPortal }) {
   const { t } = useI18n();
   const { signIn, signUp, signOut } = useAuth();
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -74,6 +124,14 @@ function AuthForm({ initialMode }: { initialMode: Mode }) {
   const [companyName, setCompanyName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const title =
+    portal === 'driver'
+      ? mode === 'onboard'
+        ? t('auth.title')
+        : t('auth.driver.title')
+      : t('auth.title');
+  const subtitle = portal === 'driver' ? t('auth.driver.subtitle') : t('auth.subtitle');
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -84,8 +142,12 @@ function AuthForm({ initialMode }: { initialMode: Mode }) {
         await signIn(email.trim(), password);
       } else if (mode === 'signUp') {
         await signUp(email.trim(), password);
-        setMode('onboard');
-      } else {
+        if (portal === 'driver') {
+          setMode('join');
+        } else {
+          setMode('onboard');
+        }
+      } else if (mode === 'onboard') {
         const { error: rpcError } = await supabase.rpc('register_tenant_for_user', {
           p_company_name: companyName.trim(),
         });
@@ -99,82 +161,191 @@ function AuthForm({ initialMode }: { initialMode: Mode }) {
     }
   };
 
+  if (mode === 'join') {
+    return <JoinCompanyForm initialCode={readPendingJoinCode() ?? ''} onBack={() => setMode('signIn')} />;
+  }
+
+  return (
+    <AuthCard>
+      <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{title}</h1>
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>
+
+      <form className="mt-6 space-y-4" onSubmit={(e) => void onSubmit(e)}>
+        {mode === 'onboard' && portal === 'company' && (
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+            {t('auth.company')}
+            <input
+              required
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
+              value={companyName}
+              onChange={(e) => setCompanyName(e.target.value)}
+            />
+          </label>
+        )}
+        {mode !== 'onboard' && (
+          <>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              {t('auth.email')}
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              {t('auth.password')}
+              <input
+                type="password"
+                required
+                minLength={8}
+                autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+          </>
+        )}
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={busy}
+          className="w-full rounded-lg bg-ocean-600 px-4 py-2.5 font-semibold text-white hover:bg-ocean-700 disabled:opacity-60"
+        >
+          {mode === 'signIn' && t('auth.signIn')}
+          {mode === 'signUp' && t('auth.signUp')}
+          {mode === 'onboard' && t('auth.createCompany')}
+        </button>
+      </form>
+
+      <div className="mt-4 flex flex-col gap-2 text-center text-sm">
+        {mode === 'signIn' && (
+          <>
+            <button type="button" className="text-ocean-700 hover:underline" onClick={() => setMode('signUp')}>
+              {portal === 'driver' ? t('auth.driver.needAccount') : t('auth.needAccount')}
+            </button>
+            {portal === 'driver' && (
+              <button type="button" className="text-ocean-700 hover:underline" onClick={() => setMode('join')}>
+                {t('auth.driver.haveCode')}
+              </button>
+            )}
+          </>
+        )}
+        {mode === 'signUp' && (
+          <button type="button" className="text-ocean-700 hover:underline" onClick={() => setMode('signIn')}>
+            {t('auth.haveAccount')}
+          </button>
+        )}
+        {(mode === 'onboard' || mode === 'signUp') && (
+          <button type="button" className="text-slate-500 hover:underline" onClick={() => void signOut()}>
+            {t('auth.signOut')}
+          </button>
+        )}
+        <button
+          type="button"
+          className="text-slate-400 hover:underline"
+          onClick={() => {
+            sessionStorage.removeItem(PORTAL_KEY);
+            window.location.reload();
+          }}
+        >
+          {t('auth.portal.switch')}
+        </button>
+      </div>
+    </AuthCard>
+  );
+}
+
+function JoinCompanyForm({ initialCode, onBack }: { initialCode: string; onBack?: () => void }) {
+  const { t } = useI18n();
+  const { signOut } = useAuth();
+  const [code, setCode] = useState(initialCode);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const onSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await acceptJoinCode(code);
+      clearPendingJoinCode();
+      sessionStorage.removeItem(UNLOCK_KEY);
+      window.location.reload();
+    } catch {
+      setError(t('auth.join.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthCard>
+      <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{t('auth.join.title')}</h1>
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('auth.join.subtitle')}</p>
+      <form className="mt-6 space-y-4" onSubmit={(e) => void onSubmit(e)}>
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+          {t('auth.join.code')}
+          <input
+            required
+            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono uppercase tracking-widest dark:border-slate-600 dark:bg-slate-950"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+          />
+        </label>
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button
+          type="submit"
+          disabled={busy}
+          className="w-full rounded-lg bg-ocean-600 px-4 py-2.5 font-semibold text-white hover:bg-ocean-700 disabled:opacity-60"
+        >
+          {t('auth.join.submit')}
+        </button>
+      </form>
+      <div className="mt-4 flex flex-col gap-2 text-center text-sm">
+        {onBack && (
+          <button type="button" className="text-ocean-700 hover:underline" onClick={onBack}>
+            {t('common.back')}
+          </button>
+        )}
+        <button type="button" className="text-slate-500 hover:underline" onClick={() => void signOut()}>
+          {t('auth.signOut')}
+        </button>
+      </div>
+    </AuthCard>
+  );
+}
+
+const UNLOCK_KEY = 'fw-driver-pin-unlocked';
+
+function readPortal(): AuthPortal | null {
+  const raw = sessionStorage.getItem(PORTAL_KEY);
+  return raw === 'company' || raw === 'driver' ? raw : null;
+}
+
+function savePortal(portal: AuthPortal) {
+  sessionStorage.setItem(PORTAL_KEY, portal);
+}
+
+function AuthShell({ messageKey }: { messageKey: 'common.loading' }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-slate-950">
+      <p className="text-sm text-slate-600 dark:text-slate-400">{t(messageKey)}</p>
+    </div>
+  );
+}
+
+function AuthCard({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 dark:bg-slate-950">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{t('auth.title')}</h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('auth.subtitle')}</p>
-
-        <form className="mt-6 space-y-4" onSubmit={(e) => void onSubmit(e)}>
-          {mode === 'onboard' && (
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-              {t('auth.company')}
-              <input
-                required
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-              />
-            </label>
-          )}
-          {mode !== 'onboard' && (
-            <>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                {t('auth.email')}
-                <input
-                  type="email"
-                  required
-                  autoComplete="email"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </label>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                {t('auth.password')}
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
-            </>
-          )}
-
-          {error && <p className="text-sm text-red-600">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-lg bg-ocean-600 px-4 py-2.5 font-semibold text-white hover:bg-ocean-700 disabled:opacity-60"
-          >
-            {mode === 'signIn' && t('auth.signIn')}
-            {mode === 'signUp' && t('auth.signUp')}
-            {mode === 'onboard' && t('auth.createCompany')}
-          </button>
-        </form>
-
-        <div className="mt-4 flex flex-col gap-2 text-center text-sm">
-          {mode === 'signIn' && (
-            <button type="button" className="text-ocean-700 hover:underline" onClick={() => setMode('signUp')}>
-              {t('auth.needAccount')}
-            </button>
-          )}
-          {mode === 'signUp' && (
-            <button type="button" className="text-ocean-700 hover:underline" onClick={() => setMode('signIn')}>
-              {t('auth.haveAccount')}
-            </button>
-          )}
-          {mode === 'onboard' && (
-            <button type="button" className="text-slate-500 hover:underline" onClick={() => void signOut()}>
-              {t('auth.signOut')}
-            </button>
-          )}
-        </div>
+        {children}
       </div>
     </div>
   );

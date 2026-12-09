@@ -4,15 +4,16 @@ export type Route = 'trips' | 'driver' | 'driver/sign' | 'dashboard' | 'esg' | '
 
 function parseHash(): Route {
   const hash = window.location.hash.replace(/^#/, '');
-  if (hash === 'driver') return 'driver';
-  if (hash === 'driver/sign') return 'driver/sign';
-  if (hash === 'dashboard') return 'dashboard';
-  if (hash === 'esg') return 'esg';
-  if (hash === 'whistleblower') return 'whistleblower';
-  if (hash === 'settings') return 'settings';
-  if (hash === 'super-admin') return 'super-admin';
-  if (hash === 'trips') return 'trips';
-  if (hash === 'report') return 'report';
+  const pathOnly = hash.split('?')[0] ?? '';
+  if (pathOnly === 'driver') return 'driver';
+  if (pathOnly === 'driver/sign') return 'driver/sign';
+  if (pathOnly === 'dashboard') return 'dashboard';
+  if (pathOnly === 'esg') return 'esg';
+  if (pathOnly === 'whistleblower') return 'whistleblower';
+  if (pathOnly === 'settings') return 'settings';
+  if (pathOnly === 'super-admin') return 'super-admin';
+  if (pathOnly === 'trips') return 'trips';
+  if (pathOnly === 'report') return 'report';
   return 'dashboard';
 }
 

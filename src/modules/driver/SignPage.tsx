@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useEcmrStore } from '../ecmr/EcmrStore';
@@ -7,16 +7,36 @@ import type { EcmrOrder } from '../ecmr/types';
 import { CmrDocumentModal } from './CmrDocumentModal';
 import { SignOrderFlow } from './SignOrderFlow';
 import { useLiveEcmrs } from '../dashboard/useLiveEcmrs';
+import { useTenant } from '../../lib/useTenant';
+import { useDriverAssignments } from './useDriverAssignments';
+
+function parseSignReference(): string | null {
+  const raw = window.location.hash.replace(/^#/, '');
+  if (!raw.startsWith('driver/sign')) return null;
+  const queryStart = raw.indexOf('?');
+  if (queryStart < 0) return null;
+  return new URLSearchParams(raw.slice(queryStart + 1)).get('ref');
+}
 
 export function SignPage() {
   const { t } = useI18n();
+  const { role: membershipRole } = useTenant();
+  const isDriverRole = membershipRole === 'driver';
   const { orders } = useEcmrStore();
-  const { status: syncStatus, retry } = useLiveEcmrs();
+  useDriverAssignments(isDriverRole);
+  const { status: syncStatus, retry } = useLiveEcmrs(!isDriverRole);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  useEffect(() => {
+    const ref = parseSignReference();
+    if (!ref) return;
+    const match = orders.find((order) => order.referenceNumber.toUpperCase() === ref.trim().toUpperCase());
+    if (match) setSelectedId(match.id);
+  }, [orders]);
+
   const selected = orders.find((order) => order.id === selectedId) ?? null;
-  const role = selected ? nextSignatureRole(selected) : null;
-  const completed = selected && role === null ? selected : null;
+  const signatureRole = selected ? nextSignatureRole(selected) : null;
+  const completed = selected && signatureRole === null ? selected : null;
   const pending = orders.filter((order) => !isLegallySigned(order));
 
   const close = () => setSelectedId(null);
@@ -54,7 +74,7 @@ export function SignPage() {
         </p>
       )}
 
-      {syncStatus !== 'loading' && selected && role && (
+      {syncStatus !== 'loading' && selected && signatureRole && (
         <div className="space-y-4">
           <button
             type="button"
@@ -64,7 +84,7 @@ export function SignPage() {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t('sign.back')}
           </button>
-          <SignOrderFlow key={`${selected.id}-${role}`} order={selected} role={role} />
+          <SignOrderFlow key={`${selected.id}-${signatureRole}`} order={selected} role={signatureRole} />
         </div>
       )}
 

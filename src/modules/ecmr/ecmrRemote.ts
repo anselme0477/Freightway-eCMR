@@ -291,6 +291,82 @@ export async function fetchEcmrs(): Promise<EcmrRow[]> {
   return (data ?? []).map(coerceEcmrRow).filter((row): row is EcmrRow => row !== null);
 }
 
+export async function fetchMyDriverEcmrs(): Promise<EcmrRow[]> {
+  const { data, error } = await supabase.rpc('list_my_driver_ecmrs');
+  if (error) throw error;
+  const rows = Array.isArray(data) ? data : data ? [data] : [];
+  return rows.map(coerceEcmrRow).filter((row): row is EcmrRow => row !== null);
+}
+
+export async function completeDriverDuty(ecmrId: string): Promise<void> {
+  const { error } = await supabase.rpc('complete_driver_duty', { p_ecmr_id: ecmrId });
+  if (error) throw error;
+}
+
+export type TenantDriverOption = { userId: string; email: string };
+
+export async function fetchTenantDrivers(): Promise<TenantDriverOption[]> {
+  const { data, error } = await supabase.rpc('list_tenant_drivers');
+  if (error) throw error;
+  const rows = Array.isArray(data) ? data : [];
+  return rows
+    .map((row) => {
+      if (typeof row !== 'object' || row === null) return null;
+      const entry = row as { user_id?: string; email?: string };
+      if (typeof entry.user_id !== 'string' || typeof entry.email !== 'string') return null;
+      return { userId: entry.user_id, email: entry.email };
+    })
+    .filter((row): row is TenantDriverOption => row !== null);
+}
+
+export type EcmrAssignmentInfo = {
+  driverUserId: string;
+  driverEmail: string;
+  assignedAt: string;
+  dutyCompletedAt: string | null;
+};
+
+export async function fetchEcmrDriverAssignment(ecmrId: string): Promise<EcmrAssignmentInfo | null> {
+  const { data, error } = await supabase.rpc('get_ecmr_driver_assignment', { p_ecmr_id: ecmrId });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (typeof row !== 'object' || row === null) return null;
+  const entry = row as {
+    driver_user_id?: string;
+    driver_email?: string;
+    assigned_at?: string;
+    duty_completed_at?: string | null;
+  };
+  if (typeof entry.driver_user_id !== 'string' || typeof entry.driver_email !== 'string') return null;
+  return {
+    driverUserId: entry.driver_user_id,
+    driverEmail: entry.driver_email,
+    assignedAt: entry.assigned_at ?? '',
+    dutyCompletedAt: entry.duty_completed_at ?? null,
+  };
+}
+
+export async function assignEcmrToDriver(ecmrId: string, driverUserId: string): Promise<void> {
+  const { error } = await supabase.rpc('assign_ecmr_to_driver', {
+    p_ecmr_id: ecmrId,
+    p_driver_user_id: driverUserId,
+  });
+  if (error) throw error;
+}
+
+export function subscribeToDriverAssignments(onChange: () => void, onError: () => void): RealtimeChannel {
+  return supabase
+    .channel('driver-assignments')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'ecmr_driver_assignments' },
+      () => onChange(),
+    )
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') onError();
+    });
+}
+
 export function subscribeToEcmrs(onRow: (row: EcmrRow) => void, onError: () => void): RealtimeChannel {
   return supabase
     .channel('ecmrs-live')

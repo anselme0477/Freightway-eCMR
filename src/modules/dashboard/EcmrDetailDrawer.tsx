@@ -17,6 +17,8 @@ import { PublicTrackLink } from './PublicTrackLink';
 import { StagingDocumentImage } from './StagingDocumentImage';
 import { EcmrFreightPanel } from './EcmrFreightPanel';
 import { EcmrCalendarLinks } from './EcmrCalendarLinks';
+import { EcmrDriverAssign } from './EcmrDriverAssign';
+import { isRemoteEcmrId } from '../ecmr/ecmrRemote';
 
 type EcmrDetailDrawerProps = {
   order: EcmrOrder;
@@ -150,6 +152,11 @@ export function EcmrDetailDrawer({
               {t('dash.drawer.downloadPdf')}
             </button>
             <PublicTrackLink referenceNumber={order.referenceNumber} />
+            {canDispatch && isRemoteEcmrId(order.id) && (
+              <section className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                <EcmrDriverAssign ecmrId={order.id} />
+              </section>
+            )}
             {canDispatch && <EcmrFreightPanel order={order} />}
             {canDispatch && <EcmrCalendarLinks order={order} />}
           </section>

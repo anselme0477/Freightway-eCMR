@@ -3,8 +3,9 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { ArchiveSettingsPage } from './ArchiveSettingsPage';
 import { BillingSettingsPage } from './BillingSettingsPage';
 import { IntegrationsSettingsPage } from './IntegrationsSettingsPage';
+import { TeamSettingsPage } from './TeamSettingsPage';
 
-type SettingsTab = 'archive' | 'billing' | 'integrations';
+type SettingsTab = 'archive' | 'billing' | 'integrations' | 'team';
 
 export function SettingsPage() {
   const { t } = useI18n();
@@ -16,10 +17,12 @@ export function SettingsPage() {
         <TabButton active={tab === 'archive'} onClick={() => setTab('archive')} label={t('archive.settings.nav')} />
         <TabButton active={tab === 'billing'} onClick={() => setTab('billing')} label={t('billing.settings.nav')} />
         <TabButton active={tab === 'integrations'} onClick={() => setTab('integrations')} label={t('integrations.settings.nav')} />
+        <TabButton active={tab === 'team'} onClick={() => setTab('team')} label={t('team.settings.nav')} />
       </nav>
       {tab === 'archive' && <ArchiveSettingsPage />}
       {tab === 'billing' && <BillingSettingsPage />}
       {tab === 'integrations' && <IntegrationsSettingsPage />}
+      {tab === 'team' && <TeamSettingsPage />}
     </div>
   );
 }

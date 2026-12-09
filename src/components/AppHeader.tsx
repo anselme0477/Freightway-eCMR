@@ -30,16 +30,18 @@ export function AppHeader() {
 
   const plan = tenant?.plan ?? 'plus';
 
-  const navItems = useMemo(
-    () =>
-      MODULE_NAV.map((item) => ({
-        ...item,
-        allowed: isModuleAllowed(item.id, plan),
-        active:
-          item.id === 'driver' ? route === 'driver' || route === 'driver/sign' : route === item.id,
-      })),
-    [route, plan],
-  );
+  const navItems = useMemo(() => {
+    const visible =
+      role === 'driver'
+        ? MODULE_NAV.filter((item) => item.id === 'driver')
+        : MODULE_NAV.filter((item) => item.id !== 'driver');
+    return visible.map((item) => ({
+      ...item,
+      allowed: isModuleAllowed(item.id, plan),
+      active:
+        item.id === 'driver' ? route === 'driver' || route === 'driver/sign' : route === item.id,
+    }));
+  }, [route, plan, role]);
 
   const handleNavClick = (id: ModuleId, allowed: boolean) => {
     if (!allowed) return;

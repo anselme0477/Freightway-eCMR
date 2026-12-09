@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useTenant } from '../../lib/useTenant';
+import { DriverAssignmentsPanel } from './DriverAssignmentsPanel';
+import { useDriverAssignments } from './useDriverAssignments';
 import { useEcmrStore } from '../ecmr/EcmrStore';
 import { createEcmrOrder } from '../ecmr/createOrder';
 import { captureLocation } from '../ecmr/geo';
@@ -30,8 +32,12 @@ const SYNC_NOTICE_MS = 5000;
 
 export function DriverPage() {
   const { t } = useI18n();
-  const { tenant } = useTenant();
+  const { tenant, role } = useTenant();
   const { addOrder, ingestOrders, orders } = useEcmrStore();
+  const isDriverRole = role === 'driver';
+  const { status: assignmentsStatus, refresh: refreshAssignments } = useDriverAssignments(isDriverRole);
+  const assignedOrders = isDriverRole ? orders : [];
+  const arrivalOrders = isDriverRole ? assignedOrders : orders;
   const { browserOnline, simulateOffline, setSimulateOffline, effectiveOffline } = useDriverConnectivity();
   const [phase, setPhase] = useState<Phase>({ kind: 'form' });
   const [outboxCount, setOutboxCount] = useState(() => pendingOutboxCounts().submissions);
@@ -173,6 +179,14 @@ export function DriverPage() {
         </a>
       </header>
 
+      {isDriverRole && (
+        <DriverAssignmentsPanel
+          orders={assignedOrders}
+          status={assignmentsStatus}
+          onDutyCompleted={refreshAssignments}
+        />
+      )}
+
       {(effectiveOffline || outboxCount > 0) && <OfflineBanner queuedCount={outboxCount} />}
 
       <DriverOutboxPanel browserOnline={browserOnline} syncing={syncing} onSync={() => void runSync()} />
@@ -181,7 +195,7 @@ export function DriverPage() {
         <>
           <OfflineModeToggle checked={simulateOffline} onChange={handleSimulateChange} />
           {locating && <GeoIndicator location={null} pending />}
-          <ArrivalCheckIn orders={orders} />
+          <ArrivalCheckIn orders={arrivalOrders} />
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
             <EcmrSubmitForm onSubmit={handleSubmit} busy={locating} />
           </section>

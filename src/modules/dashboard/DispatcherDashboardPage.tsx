@@ -22,7 +22,8 @@ export function DispatcherDashboardPage() {
   const { t } = useI18n();
   const { role } = useTenant();
   const { orders, changeStatus, ingestOrders, addOrder, replaceOrders } = useEcmrStore();
-  const { status: syncStatus, retry, flashedIds } = useLiveEcmrs();
+  const canSeeFleet = role === 'owner' || role === 'dispatcher';
+  const { status: syncStatus, retry, flashedIds } = useLiveEcmrs(canSeeFleet);
   const [saveError, setSaveError] = useState(false);
   const [filters, setFilters] = useState<EcmrFilters>(EMPTY_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);

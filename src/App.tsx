@@ -1,4 +1,5 @@
 import { AppHeader } from './components/AppHeader';
+import { RoleDefaultRoute } from './components/RoleDefaultRoute';
 import { useI18n } from './i18n/I18nProvider';
 import { isModuleAllowed, useTenant } from './lib/useTenant';
 import { useRouter } from './lib/router';
@@ -23,7 +24,7 @@ import { Lock } from 'lucide-react';
 export default function App() {
   const { t } = useI18n();
   const { route } = useRouter();
-  const { tenant, loading } = useTenant();
+  const { tenant, role, loading } = useTenant();
   const plan = tenant?.plan ?? 'plus';
   const { isSuperAdmin, loading: superLoading } = useSuperAdmin();
 
@@ -71,6 +72,13 @@ export default function App() {
   }
 
   const renderPage = () => {
+    if (
+      role === 'driver' &&
+      (route === 'dashboard' || route === 'trips' || route === 'esg' || route === 'whistleblower' || route === 'settings')
+    ) {
+      return <DriverPage />;
+    }
+
     switch (route) {
       case 'driver':
         if (!isModuleAllowed('driver', plan)) return <LockedPlanModule module="driver" />;
@@ -94,12 +102,13 @@ export default function App() {
         if (!isSuperAdmin) return <LockedModule messageKey="superadmin.denied" />;
         return <SuperAdminPage />;
       default:
-        return <DispatcherDashboardPage />;
+        return role === 'driver' ? <DriverPage /> : <DispatcherDashboardPage />;
     }
   };
 
   return (
     <div className="min-h-screen">
+      <RoleDefaultRoute role={role} loading={loading} />
       <AppHeader />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">{renderPage()}</main>
     </div>
