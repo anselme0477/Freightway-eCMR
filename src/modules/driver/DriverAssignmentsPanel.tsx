@@ -33,7 +33,7 @@ export function DriverAssignmentsPanel({ orders, status, onDutyCompleted }: Prop
   };
 
   return (
-    <section className="space-y-3 rounded-xl border border-ocean-200 bg-ocean-50/50 p-5 shadow-sm dark:border-ocean-800 dark:bg-ocean-950/30 sm:p-6">
+    <section className="space-y-3 rounded-xl border border-ocean-200 border-l-4 border-l-brand-500 bg-gradient-to-br from-ocean-50/80 to-white p-5 shadow-sm dark:border-ocean-800 dark:border-l-brand-500 dark:from-ocean-950/40 dark:to-slate-900/50 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="inline-flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">

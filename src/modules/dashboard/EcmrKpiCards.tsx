@@ -28,7 +28,7 @@ export function EcmrKpiCards({ orders }: { orders: EcmrOrder[] }) {
           className={`rounded-xl border p-4 shadow-sm ${
             card.alert
               ? 'border-danger-300 bg-danger-50 dark:border-danger-700 dark:bg-danger-500/10'
-              : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+              : 'border-slate-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/90'
           }`}
         >
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">{t(card.key)}</p>

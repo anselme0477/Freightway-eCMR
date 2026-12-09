@@ -4,6 +4,13 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply text-slate-900 antialiased dark:text-slate-100;
+    background-color: #f4f8fb;
+    background-image: radial-gradient(ellipse 120% 80% at 50% -20%, rgb(224 242 254 / 0.9), transparent 55%);
+  }
+
+  html.dark body {
+    background-color: #020617;
+    background-image: radial-gradient(ellipse 100% 60% at 50% -10%, rgb(12 74 110 / 0.35), transparent 50%);
   }
 }
