@@ -11,6 +11,8 @@ export type Tenant = {
   name: string;
   slug: string | null;
   plan: Plan;
+  billingStatus: string;
+  trialEndsAt: string | null;
 };
 
 type TenantValue = {
@@ -57,7 +59,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
     const { data, error: queryError } = await supabase
       .from('tenants')
-      .select('id, name, slug, plan')
+      .select('id, name, slug, plan, billing_status, trial_ends_at')
       .eq('id', tenantId)
       .maybeSingle();
 
@@ -68,9 +70,21 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
+    const row = data as {
+      id: string;
+      name: string;
+      slug: string | null;
+      plan: string;
+      billing_status: string;
+      trial_ends_at: string | null;
+    };
     setTenant({
-      ...(data as Tenant),
-      plan: normalizePlan((data as { plan: string }).plan),
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      plan: normalizePlan(row.plan),
+      billingStatus: row.billing_status ?? 'active',
+      trialEndsAt: row.trial_ends_at,
     });
     setRole(membershipRole);
     setError(false);

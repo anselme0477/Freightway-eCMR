@@ -17,6 +17,7 @@ export function EcmrDriverAssign({ ecmrId }: Props) {
   const [drivers, setDrivers] = useState<TenantDriverOption[]>([]);
   const [assignment, setAssignment] = useState<EcmrAssignmentInfo | null>(null);
   const [driverUserId, setDriverUserId] = useState('');
+  const [driverQuery, setDriverQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -61,6 +62,10 @@ export function EcmrDriverAssign({ ecmrId }: Props) {
     }
   };
 
+  const filteredDrivers = drivers.filter((driver) =>
+    driver.email.toLowerCase().includes(driverQuery.trim().toLowerCase()),
+  );
+
   if (loading) {
     return <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.loading')}</p>;
   }
@@ -88,13 +93,22 @@ export function EcmrDriverAssign({ ecmrId }: Props) {
       ) : (
         <>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+            {t('team.search.placeholder')}
+            <input
+              type="search"
+              value={driverQuery}
+              onChange={(event) => setDriverQuery(event.target.value)}
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+          </label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
             {t('dash.assign.driver')}
             <select
               value={driverUserId}
               onChange={(event) => setDriverUserId(event.target.value)}
               className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
             >
-              {drivers.map((driver) => (
+              {(filteredDrivers.length > 0 ? filteredDrivers : drivers).map((driver) => (
                 <option key={driver.userId} value={driver.userId}>
                   {driver.email}
                 </option>

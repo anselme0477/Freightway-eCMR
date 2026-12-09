@@ -26,6 +26,9 @@ export function formatJoinCodeError(err: unknown, t: T): string {
   if (msg.includes('already belong')) {
     return t('auth.join.errorAlreadyMember');
   }
+  if (msg.includes('not on the driver invite list') || msg.includes('not invited')) {
+    return t('auth.join.errorNotInvited');
+  }
   if (msg.includes('not found or expired')) {
     return t('auth.join.errorNotFound');
   }
