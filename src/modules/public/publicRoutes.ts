@@ -41,3 +41,18 @@ export function isPublicEcmrHash(): boolean {
   const hash = window.location.hash.replace(/^#/, '');
   return hash === 'track' || hash.startsWith('track?') || hash === 'verify' || hash.startsWith('verify?');
 }
+
+/** Bare #track / #verify from marketing footer — skip public shell once user is signed in. */
+export function shouldRenderPublicTrack(hasSession: boolean): boolean {
+  const params = parsePublicTrackHash();
+  if (!params) return false;
+  if (params === 'track-empty' && hasSession) return false;
+  return true;
+}
+
+export function shouldRenderPublicVerify(hasSession: boolean): boolean {
+  const params = parsePublicVerifyHash();
+  if (!params) return false;
+  if (params === 'verify-empty' && hasSession) return false;
+  return true;
+}

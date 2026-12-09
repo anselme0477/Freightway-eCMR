@@ -18,7 +18,13 @@ import { parseReportHash } from './modules/whistleblower/types';
 import { PublicShell } from './modules/public/PublicShell';
 import { TrackPage } from './modules/public/TrackPage';
 import { VerifyPage } from './modules/public/VerifyPage';
-import { parsePublicTrackHash, parsePublicVerifyHash } from './modules/public/publicRoutes';
+import {
+  parsePublicTrackHash,
+  parsePublicVerifyHash,
+  shouldRenderPublicTrack,
+  shouldRenderPublicVerify,
+} from './modules/public/publicRoutes';
+import { useAuth } from './lib/AuthProvider';
 import { SettingsPage } from './modules/settings/SettingsPage';
 import { SuperAdminPage } from './modules/superadmin/SuperAdminPage';
 import { useSuperAdmin } from './lib/useSuperAdmin';
@@ -27,6 +33,8 @@ import { Lock } from 'lucide-react';
 
 export default function App() {
   const { t } = useI18n();
+  const { session } = useAuth();
+  const hasSession = session !== null;
   const { route } = useRouter();
   const { tenant, role, loading } = useTenant();
   const plan = tenant?.plan ?? 'plus';
@@ -44,7 +52,7 @@ export default function App() {
   }
 
   const trackParams = parsePublicTrackHash();
-  if (trackParams) {
+  if (trackParams && shouldRenderPublicTrack(hasSession)) {
     const ref = trackParams === 'track-empty' ? '' : trackParams.ref;
     return (
       <PublicShell title={t('public.track.title')}>
@@ -54,7 +62,7 @@ export default function App() {
   }
 
   const verifyParams = parsePublicVerifyHash();
-  if (verifyParams) {
+  if (verifyParams && shouldRenderPublicVerify(hasSession)) {
     const ref = verifyParams === 'verify-empty' ? '' : verifyParams.ref;
     const hash = verifyParams === 'verify-empty' ? '' : verifyParams.hash;
     return (

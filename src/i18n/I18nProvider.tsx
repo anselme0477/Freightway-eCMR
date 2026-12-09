@@ -12,6 +12,7 @@ import ru from './locales/ru';
 import tr from './locales/tr';
 import pt from './locales/pt';
 import it from './locales/it';
+import { AUTH_TRANSLATIONS } from './authTranslations';
 
 export type LangCode = 'en' | 'bg' | 'de' | 'es' | 'fr' | 'nl' | 'pl' | 'ro' | 'ru' | 'tr' | 'pt' | 'it';
 
@@ -82,7 +83,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const value = useMemo<I18nValue>(() => {
-    const dictionary = dictionaries[lang];
+    const dictionary = { ...dictionaries[lang], ...AUTH_TRANSLATIONS[lang] };
     const t: TranslateFn = (key, vars) => {
       let text: string = dictionary[key];
       if (vars) {
