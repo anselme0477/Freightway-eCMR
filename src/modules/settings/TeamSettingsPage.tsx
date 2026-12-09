@@ -17,6 +17,14 @@ import { useTenant } from '../../lib/useTenant';
 
 type RosterFilter = 'all' | 'invited' | 'active' | 'revoked';
 
+function formatRpcError(rpc: string, cause: unknown): string {
+  const detail =
+    typeof cause === 'object' && cause !== null && 'message' in cause && typeof cause.message === 'string'
+      ? cause.message
+      : 'unknown error';
+  return `${rpc}: ${detail}`;
+}
+
 export function TeamSettingsPage() {
   const { t } = useI18n();
   const { role } = useTenant();
@@ -37,12 +45,23 @@ export function TeamSettingsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
+    const errors: string[] = [];
     try {
-      const [memberRows, inviteRows] = await Promise.all([listTenantMembers(), listDriverInvites()]);
-      setMembers(memberRows);
-      setInvites(inviteRows);
-    } catch {
-      setError(t('team.loadError'));
+      try {
+        setMembers(await listTenantMembers());
+      } catch (cause) {
+        errors.push(formatRpcError('list_tenant_members', cause));
+        setMembers([]);
+      }
+      try {
+        setInvites(await listDriverInvites());
+      } catch (cause) {
+        errors.push(formatRpcError('list_driver_invites', cause));
+        setInvites([]);
+      }
+      if (errors.length > 0) {
+        setError(errors.join(' · '));
+      }
     } finally {
       setLoading(false);
     }

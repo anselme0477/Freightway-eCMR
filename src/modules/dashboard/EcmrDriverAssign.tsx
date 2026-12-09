@@ -55,8 +55,12 @@ export function EcmrDriverAssign({ ecmrId }: Props) {
       const current = await fetchEcmrDriverAssignment(ecmrId);
       setAssignment(current);
       setMessage(t('dash.assign.success'));
-    } catch {
-      setError(t('dash.assign.error'));
+    } catch (cause) {
+      const detail =
+        typeof cause === 'object' && cause !== null && 'message' in cause && typeof cause.message === 'string'
+          ? cause.message
+          : null;
+      setError(detail ?? t('dash.assign.error'));
     } finally {
       setSaving(false);
     }

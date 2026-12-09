@@ -123,6 +123,7 @@ export function mergeRowIntoOrder(row: EcmrRow, existing: EcmrOrder | undefined)
   const locationStamp = locationFromRow(row, existing.locationStamp);
   return {
     ...existing,
+    id: row.id,
     referenceNumber: row.reference_number,
     officialCmrNumber: row.official_cmr_number ?? existing.officialCmrNumber,
     activatedAt: row.activated_at ?? existing.activatedAt,
