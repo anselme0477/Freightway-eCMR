@@ -1,4 +1,5 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
+import { LandingShell } from './LandingShell';
 import { useAuth } from '../lib/AuthProvider';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatJoinCodeError, formatSignInError } from '../lib/authErrors';
@@ -23,9 +24,48 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     pathOnly.startsWith('verify');
 
   if (isPublic) return <>{children}</>;
-  if (authLoading) return <AuthShell messageKey="common.loading" />;
-  if (!session) return <AuthPortalShell />;
+  if (authLoading) {
+    return (
+      <AuthenticatedLanding>
+        <AuthShell messageKey="common.loading" />
+      </AuthenticatedLanding>
+    );
+  }
+  if (!session) return <PreAuthLanding />;
   return <TenantOnboardingGate>{children}</TenantOnboardingGate>;
+}
+
+type AuthJump = { portal: AuthPortal; mode: Mode };
+
+function PreAuthLanding() {
+  const [jump, setJump] = useState<AuthJump | null>(null);
+  return (
+    <LandingShell
+      onStartTrial={() => {
+        savePortal('company');
+        setJump({ portal: 'company', mode: 'signUp' });
+      }}
+      onSignIn={() => {
+        savePortal('company');
+        setJump({ portal: 'company', mode: 'signIn' });
+      }}
+      onDriver={() => {
+        savePortal('driver');
+        setJump({ portal: 'driver', mode: 'signIn' });
+      }}
+    >
+      <AuthPortalShell jump={jump} />
+    </LandingShell>
+  );
+}
+
+function AuthenticatedLanding({ children }: { children: ReactNode }) {
+  const noop = () => undefined;
+  return (
+    <LandingShell onStartTrial={noop} onSignIn={noop} onDriver={noop} showHeroActions={false}>
+      {children}
+    </LandingShell>
+  );
 }
 
 function TenantOnboardingGate({ children }: { children: React.ReactNode }) {
@@ -54,8 +94,20 @@ function TenantOnboardingGate({ children }: { children: React.ReactNode }) {
     };
   }, [user]);
 
-  if (checking) return <AuthShell messageKey="common.loading" />;
-  if (!hasMembership) return <PostAuthSetup />;
+  if (checking) {
+    return (
+      <AuthenticatedLanding>
+        <AuthShell messageKey="common.loading" />
+      </AuthenticatedLanding>
+    );
+  }
+  if (!hasMembership) {
+    return (
+      <AuthenticatedLanding>
+        <PostAuthSetup />
+      </AuthenticatedLanding>
+    );
+  }
   return <>{children}</>;
 }
 
@@ -71,9 +123,10 @@ function PostAuthSetup() {
   return <AuthForm initialMode="onboard" portal="company" />;
 }
 
-function AuthPortalShell() {
+function AuthPortalShell({ jump }: { jump: AuthJump | null }) {
   const { t } = useI18n();
-  const [portal, setPortal] = useState<AuthPortal | null>(() => readPortal());
+  const [portal, setPortal] = useState<AuthPortal | null>(() => jump?.portal ?? readPortal());
+  const [formMode, setFormMode] = useState<Mode>(jump?.mode ?? 'signIn');
   const pendingCode = readPendingJoinCode();
 
   useEffect(() => {
@@ -83,9 +136,16 @@ function AuthPortalShell() {
     }
   }, [pendingCode]);
 
+  useEffect(() => {
+    if (!jump) return;
+    savePortal(jump.portal);
+    setPortal(jump.portal);
+    setFormMode(jump.mode);
+  }, [jump]);
+
   if (!portal) {
     return (
-      <AuthCard>
+      <>
         <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{t('auth.portal.title')}</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('auth.portal.subtitle')}</p>
         <div className="mt-6 grid gap-3">
@@ -112,11 +172,11 @@ function AuthPortalShell() {
             <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">{t('auth.portal.driverHint')}</span>
           </button>
         </div>
-      </AuthCard>
+      </>
     );
   }
 
-  return <AuthForm initialMode="signIn" portal={portal} />;
+  return <AuthForm key={`${portal}-${formMode}`} initialMode={formMode} portal={portal} />;
 }
 
 function AuthForm({ initialMode, portal }: { initialMode: Mode; portal: AuthPortal }) {
@@ -176,7 +236,7 @@ function AuthForm({ initialMode, portal }: { initialMode: Mode; portal: AuthPort
   }
 
   return (
-    <AuthCard>
+    <>
       {portal === 'driver' && (
         <p className="mb-3 inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-300">
           {t('auth.driver.portalBadge')}
@@ -272,7 +332,7 @@ function AuthForm({ initialMode, portal }: { initialMode: Mode; portal: AuthPort
           {t('auth.portal.switch')}
         </button>
       </div>
-    </AuthCard>
+    </>
   );
 }
 
@@ -300,7 +360,7 @@ function JoinCompanyForm({ initialCode, onBack }: { initialCode: string; onBack?
   };
 
   return (
-    <AuthCard>
+    <>
       <p className="mb-3 inline-block rounded-full bg-ocean-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ocean-800 dark:bg-ocean-950 dark:text-ocean-200">
         {t('auth.driver.portalBadge')}
       </p>
@@ -343,7 +403,7 @@ function JoinCompanyForm({ initialCode, onBack }: { initialCode: string; onBack?
           {t('auth.signOut')}
         </button>
       </div>
-    </AuthCard>
+    </>
   );
 }
 
@@ -360,19 +420,5 @@ function savePortal(portal: AuthPortal) {
 
 function AuthShell({ messageKey }: { messageKey: 'common.loading' }) {
   const { t } = useI18n();
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-slate-950">
-      <p className="text-sm text-slate-600 dark:text-slate-400">{t(messageKey)}</p>
-    </div>
-  );
-}
-
-function AuthCard({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 dark:bg-slate-950">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        {children}
-      </div>
-    </div>
-  );
+  return <p className="py-8 text-center text-sm text-slate-600 dark:text-slate-400">{t(messageKey)}</p>;
 }

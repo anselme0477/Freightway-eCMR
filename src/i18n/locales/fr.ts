@@ -2,6 +2,23 @@ import type { Dict } from './en';
 
 const fr: Dict = {
   'app.name': 'FreightWay CMR',
+  'landing.metaTitle': 'FreightWay — eCMR pour le transport routier en Europe',
+  'landing.metaDescription':
+    'eCMR pour flottes en Europe : essai dispatch, app chauffeur avec code, assignation et piste d’audit. Multilingue.',
+  'landing.headline': 'eCMR pour le transport routier en Europe — bureau et chauffeurs réunis.',
+  'landing.subhead':
+    'Créez et assignez des CMR, invitez vos chauffeurs par e-mail et code. Essai gratuit pour l’exploitant ; les chauffeurs rejoignent l’entreprise sans créer de société.',
+  'landing.bullet1': 'Essai gratuit — créez votre espace, ajoutez des chauffeurs, importez une liste.',
+  'landing.bullet2': 'Jusqu’à cinq ordres actifs par chauffeur — fin de service confirmée sur mobile.',
+  'landing.bullet3': 'Pensé pour l’UE — suivi public, vérification PDF, équipe multilingue.',
+  'landing.ctaTrial': 'Démarrer l’essai gratuit',
+  'landing.ctaSignIn': 'Se connecter',
+  'landing.ctaDriver': 'Je suis chauffeur',
+  'landing.driverHint': 'Il vous faut une invitation dispatch (e-mail sur la liste + code).',
+  'landing.footerTrack': 'Suivre un envoi',
+  'landing.footerVerify': 'Vérifier un PDF',
+  'landing.footerContact': 'Contact : {email}',
+  'lang.pickerLabel': 'Langue',
   'nav.trips': 'e-CMR & Transport citerne',
   'nav.esg': 'ESG & CSRD Carbone',
   'nav.whistleblower': 'Portail des lanceurs d\'alerte',

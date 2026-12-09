@@ -2,6 +2,23 @@ import type { Dict } from './en';
 
 const pl: Dict = {
   'app.name': 'FreightWay CMR',
+  'landing.metaTitle': 'FreightWay — elektroniczny CMR dla transportu drogowego w Europie',
+  'landing.metaDescription':
+    'eCMR dla flot w Europie: test dla spedycji, aplikacja kierowcy z kodem, przypisania i ślad audytu.',
+  'landing.headline': 'Elektroniczny CMR w Europie — spedycja i kierowcy w jednym miejscu.',
+  'landing.subhead':
+    'Twórz i przypisuj CMR, zapraszaj kierowców, prowadź ślad audytowy. Kierowcy dołączają kodem od zespołu.',
+  'landing.bullet1': 'Bezpłatny test — załóż firmę, dodaj kierowców, importuj listę.',
+  'landing.bullet2': 'Do pięciu aktywnych zleceń na kierowcę — koniec służby w aplikacji.',
+  'landing.bullet3': 'Dla UE — śledzenie, weryfikacja PDF, wielojęzyczny zespół.',
+  'landing.ctaTrial': 'Rozpocznij test',
+  'landing.ctaSignIn': 'Zaloguj się',
+  'landing.ctaDriver': 'Jestem kierowcą',
+  'landing.driverHint': 'Potrzebujesz zaproszenia (e-mail na liście + kod).',
+  'landing.footerTrack': 'Śledź przesyłkę',
+  'landing.footerVerify': 'Zweryfikuj PDF',
+  'landing.footerContact': 'Kontakt: {email}',
+  'lang.pickerLabel': 'Język',
   'nav.trips': 'e-CMR i transport cystern',
   'nav.esg': 'ESG i CSRD CO2',
   'nav.whistleblower': 'Portal sygnalistów',

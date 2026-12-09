@@ -2,6 +2,23 @@ import type { Dict } from './en';
 
 const de: Dict = {
   'app.name': 'FreightWay CMR',
+  'landing.metaTitle': 'FreightWay — eCMR für den europäischen Straßengüterverkehr',
+  'landing.metaDescription':
+    'eCMR für Flotten in Europa: Test für Dispo, Fahrer-App mit Code, Zuweisung und Audit-Spur.',
+  'landing.headline': 'Elektronischer CMR für Europa — Disposition und Fahrer an einem Ort.',
+  'landing.subhead':
+    'CMR erstellen und zuweisen, Fahrer einladen, revisionssichere Spur. Fahrer treten per Code Ihres Teams bei und sehen aktive Aufträge auf dem Handy.',
+  'landing.bullet1': 'Kostenlos testen — Firma anlegen, Fahrer hinzufügen, Liste importieren.',
+  'landing.bullet2': 'Bis zu fünf aktive Aufträge pro Fahrer — Dienstende mit einem Tipp.',
+  'landing.bullet3': 'Für EU-Transport — Sendungsverfolgung, PDF-Prüfung, mehrsprachiges Team.',
+  'landing.ctaTrial': 'Kostenlos testen',
+  'landing.ctaSignIn': 'Anmelden',
+  'landing.ctaDriver': 'Ich bin Fahrer',
+  'landing.driverHint': 'Einladung von der Disposition nötig (E-Mail auf der Liste + Code).',
+  'landing.footerTrack': 'Sendung verfolgen',
+  'landing.footerVerify': 'PDF prüfen',
+  'landing.footerContact': 'Kontakt: {email}',
+  'lang.pickerLabel': 'Sprache',
   'nav.trips': 'e-CMR & Tanktransport',
   'nav.esg': 'ESG & CSRD-CO2',
   'nav.whistleblower': 'Hinweisgeberportal',

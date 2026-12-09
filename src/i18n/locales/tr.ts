@@ -2,6 +2,23 @@ import type { Dict } from './en';
 
 const tr: Dict = {
   'app.name': 'FreightWay CMR',
+  'landing.metaTitle': 'FreightWay — Avrupa karayolu taşımacılığı için eCMR',
+  'landing.metaDescription':
+    'Avrupa filoları için eCMR: sevkiyat denemesi, kodlu sürücü uygulaması, atama ve denetim izi.',
+  'landing.headline': 'Avrupa için elektronik CMR — sevkiyat ve sürücüler tek yerde.',
+  'landing.subhead':
+    'CMR oluşturun ve atayın, sürücü davet edin. Sürücüler ekip kodunuzla katılır ve aktif işlerini görür.',
+  'landing.bullet1': 'Ücretsiz deneme — şirket kurun, sürücü ekleyin, liste içe aktarın.',
+  'landing.bullet2': 'Sürücü başına beş aktif iş — görev bitişi telefonda.',
+  'landing.bullet3': 'AB taşımacılığı — takip, PDF doğrulama, çok dilli ekip.',
+  'landing.ctaTrial': 'Ücretsiz denemeyi başlat',
+  'landing.ctaSignIn': 'Giriş yap',
+  'landing.ctaDriver': 'Sürücüyüm',
+  'landing.driverHint': 'Sevkiyattan davet gerekir (listedeki e-posta + kod).',
+  'landing.footerTrack': 'Gönderiyi takip et',
+  'landing.footerVerify': 'PDF doğrula',
+  'landing.footerContact': 'İletişim: {email}',
+  'lang.pickerLabel': 'Dil',
   'nav.trips': 'e-CMR & Tanker Taşımacılığı',
   'nav.esg': 'ESG & CSRD Karbon',
   'nav.whistleblower': 'İhbar Portalı',

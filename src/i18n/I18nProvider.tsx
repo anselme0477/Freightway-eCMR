@@ -10,8 +10,10 @@ import pl from './locales/pl';
 import ro from './locales/ro';
 import ru from './locales/ru';
 import tr from './locales/tr';
+import pt from './locales/pt';
+import it from './locales/it';
 
-export type LangCode = 'en' | 'bg' | 'de' | 'es' | 'fr' | 'nl' | 'pl' | 'ro' | 'ru' | 'tr';
+export type LangCode = 'en' | 'bg' | 'de' | 'es' | 'fr' | 'nl' | 'pl' | 'ro' | 'ru' | 'tr' | 'pt' | 'it';
 
 export const LANGUAGE_OPTIONS: { code: LangCode; label: string }[] = [
   { code: 'en', label: 'English' },
@@ -19,14 +21,16 @@ export const LANGUAGE_OPTIONS: { code: LangCode; label: string }[] = [
   { code: 'de', label: 'Deutsch' },
   { code: 'es', label: 'Español' },
   { code: 'fr', label: 'Français' },
+  { code: 'it', label: 'Italiano' },
   { code: 'nl', label: 'Nederlands' },
   { code: 'pl', label: 'Polski' },
+  { code: 'pt', label: 'Português' },
   { code: 'ro', label: 'Română' },
   { code: 'ru', label: 'Русский' },
   { code: 'tr', label: 'Türkçe' },
 ];
 
-const dictionaries: Record<LangCode, Dict> = { en, bg, de, es, fr, nl, pl, ro, ru, tr };
+const dictionaries: Record<LangCode, Dict> = { en, bg, de, es, fr, nl, pl, ro, ru, tr, pt, it };
 
 const STORAGE_KEY = 'elh-lang';
 
@@ -40,10 +44,21 @@ type I18nValue = {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
+function browserLang(): LangCode {
+  const tags = typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : [];
+  for (const tag of tags) {
+    const base = tag.split('-')[0]?.toLowerCase();
+    const match = LANGUAGE_OPTIONS.find((option) => option.code === base);
+    if (match) return match.code;
+  }
+  return 'en';
+}
+
 function readInitialLang(): LangCode {
   const saved = localStorage.getItem(STORAGE_KEY);
   const match = LANGUAGE_OPTIONS.find((option) => option.code === saved);
-  return match ? match.code : 'en';
+  if (match) return match.code;
+  return browserLang();
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -56,6 +71,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const title = dictionaries[lang]['landing.metaTitle'];
+    const description = dictionaries[lang]['landing.metaDescription'];
+    if (title) document.title = title;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta && description) meta.setAttribute('content', description);
   }, [lang]);
 
   const value = useMemo<I18nValue>(() => {

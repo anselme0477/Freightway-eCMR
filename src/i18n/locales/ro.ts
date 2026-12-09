@@ -2,6 +2,23 @@ import type { Dict } from './en';
 
 const ro: Dict = {
   'app.name': 'FreightWay CMR',
+  'landing.metaTitle': 'FreightWay — eCMR pentru transportul rutier în Europa',
+  'landing.metaDescription':
+    'eCMR pentru flote în Europa: probă pentru dispecerat, aplicație șofer cu cod, atribuiri și audit.',
+  'landing.headline': 'eCMR pentru Europa — dispecerat și șoferi împreună.',
+  'landing.subhead':
+    'Creați și atribuiți CMR, invitați șoferi. Șoferii intră cu codul echipei dvs.',
+  'landing.bullet1': 'Probă gratuită — configurare firmă, șoferi, import listă.',
+  'landing.bullet2': 'Până la cinci comenzi active per șofer — sfârșit de tură pe telefon.',
+  'landing.bullet3': 'Pentru UE — urmărire, verificare PDF, echipă multilingvă.',
+  'landing.ctaTrial': 'Începe proba gratuită',
+  'landing.ctaSignIn': 'Autentificare',
+  'landing.ctaDriver': 'Sunt șofer',
+  'landing.driverHint': 'Aveți nevoie de invitație (e-mail pe listă + cod).',
+  'landing.footerTrack': 'Urmărește expedierea',
+  'landing.footerVerify': 'Verifică PDF',
+  'landing.footerContact': 'Contact: {email}',
+  'lang.pickerLabel': 'Limbă',
   'nav.trips': 'e-CMR & Transport cisternă',
   'nav.esg': 'ESG & CSRD Carbon',
   'nav.whistleblower': 'Portal avertizori de integritate',

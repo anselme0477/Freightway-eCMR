@@ -1,5 +1,22 @@
 export const en = {
   'app.name': 'FreightWay CMR',
+  'landing.metaTitle': 'FreightWay — electronic CMR for European road freight',
+  'landing.metaDescription':
+    'eCMR for fleets in Europe: trial for dispatch, driver app with join code, assign orders and audit trail. Multiple languages.',
+  'landing.headline': 'Electronic CMR for European road freight — dispatch and drivers in one place.',
+  'landing.subhead':
+    'FreightWay helps carriers and dispatchers create and assign CMRs, invite drivers, and keep an audit-friendly trail. Drivers join with a code from your team and see their active orders on their phone.',
+  'landing.bullet1': 'Start a free trial — set up your company, add drivers, import a list.',
+  'landing.bullet2': 'Assign up to five active orders per driver — they confirm when duty is done.',
+  'landing.bullet3': 'Built for EU freight — track and verify tools, multilingual team.',
+  'landing.ctaTrial': 'Start free trial',
+  'landing.ctaSignIn': 'Sign in',
+  'landing.ctaDriver': "I'm a driver",
+  'landing.driverHint': 'You need an invite from dispatch (your email on the list + join code).',
+  'landing.footerTrack': 'Track a shipment',
+  'landing.footerVerify': 'Verify a PDF',
+  'landing.footerContact': 'Contact: {email}',
+  'lang.pickerLabel': 'Language',
   'nav.trips': 'Tank trips (demo)',
   'nav.esg': 'Carbon / ESG',
   'nav.whistleblower': 'Whistleblower Portal',
