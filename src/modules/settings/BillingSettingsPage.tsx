@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { useTenant } from '../../lib/useTenant';
 import { isFeatureAllowed } from '../../lib/planFeatures';
 import { PlanPricingCards } from '../billing/PlanPricingCards';
+import { PlatformInvoicesPanel } from '../billing/PlatformInvoicesPanel';
 import {
   fetchTenantBillingSettings,
   fetchTenantBillingUsage,
@@ -15,7 +16,7 @@ export function BillingSettingsPage() {
   const { t } = useI18n();
   const { tenant, role } = useTenant();
   const plan = tenant?.plan ?? 'plus';
-  const peppolAllowed = isFeatureAllowed(plan, 'feature.peppolSettings');
+  const peppolFreightEnterprise = isFeatureAllowed(plan, 'feature.peppolSettings');
 
   const [usage, setUsage] = useState<TenantBillingUsage | null>(null);
   const [companyLegalName, setCompanyLegalName] = useState('');
@@ -55,7 +56,7 @@ export function BillingSettingsPage() {
       companyLegalName: companyLegalName || null,
       companyVat: companyVat || null,
       bookkeepingEmail: bookkeepingEmail || null,
-      peppolEndpointId: peppolAllowed ? peppolEndpointId || null : null,
+      peppolEndpointId: peppolEndpointId || null,
       peppolScheme,
     };
     try {
@@ -74,6 +75,7 @@ export function BillingSettingsPage() {
         {t('billing.settings.planActiveHint', { plan: t(`plan.${plan}` as 'plan.plus') })}
       </p>
       <PlanPricingCards currentPlan={plan} canManagePlan={canSave} />
+      <PlatformInvoicesPanel canDownload={canSave} />
       {usage && (
         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('billing.usage.title')}</h2>
@@ -87,6 +89,7 @@ export function BillingSettingsPage() {
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('billing.settings.title')}</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">{t('billing.settings.subtitle')}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{t('billing.settings.subscriptionBillingHint')}</p>
 
         <label className="block text-sm">
           <span className="font-medium text-slate-700 dark:text-slate-300">{t('billing.settings.companyName')}</span>
@@ -118,28 +121,25 @@ export function BillingSettingsPage() {
           />
         </label>
 
-        {peppolAllowed ? (
-          <>
-            <label className="block text-sm">
-              <span className="font-medium text-slate-700 dark:text-slate-300">{t('billing.settings.peppolEndpoint')}</span>
-              <input
-                value={peppolEndpointId}
-                onChange={(e) => setPeppolEndpointId(e.target.value)}
-                disabled={!canSave}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="font-medium text-slate-700 dark:text-slate-300">{t('billing.settings.peppolScheme')}</span>
-              <input
-                value={peppolScheme}
-                onChange={(e) => setPeppolScheme(e.target.value)}
-                disabled={!canSave}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
-              />
-            </label>
-          </>
-        ) : (
+        <label className="block text-sm">
+          <span className="font-medium text-slate-700 dark:text-slate-300">{t('billing.settings.peppolEndpoint')}</span>
+          <input
+            value={peppolEndpointId}
+            onChange={(e) => setPeppolEndpointId(e.target.value)}
+            disabled={!canSave}
+            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="font-medium text-slate-700 dark:text-slate-300">{t('billing.settings.peppolScheme')}</span>
+          <input
+            value={peppolScheme}
+            onChange={(e) => setPeppolScheme(e.target.value)}
+            disabled={!canSave}
+            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+          />
+        </label>
+        {!peppolFreightEnterprise && (
           <p className="text-xs text-amber-800 dark:text-amber-200">{t('billing.settings.peppolLocked')}</p>
         )}
 

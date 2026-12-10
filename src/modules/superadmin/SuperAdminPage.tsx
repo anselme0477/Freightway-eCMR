@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { PLANS, type Plan } from '../../lib/planConfig';
+import { fetchSuperAdminAccountingExport } from '../billing/platformBilling';
 import {
   fetchSuperAdminIntegrationFailures,
   fetchSuperAdminOverview,
@@ -44,6 +45,48 @@ export function SuperAdminPage() {
   }, []);
 
   const onSearch = () => void load();
+
+  const onAccountingExport = async () => {
+    setError(null);
+    try {
+      const rows = await fetchSuperAdminAccountingExport(90);
+      const header = [
+        'invoice_date',
+        'tenant_name',
+        'buyer_vat',
+        'stripe_invoice_id',
+        'plan',
+        'billing_interval',
+        'amount_excl_eur',
+        'vat_amount_eur',
+        'amount_incl_eur',
+        'peppol_status',
+        'ubl_storage_path',
+      ];
+      const lines = [
+        header.join(','),
+        ...rows.map((row) => {
+          const r = row as Record<string, unknown>;
+          return header
+            .map((key) => {
+              const raw = r[key];
+              const text = raw == null ? '' : String(raw);
+              return `"${text.replace(/"/g, '""')}"`;
+            })
+            .join(',');
+        }),
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `freightway-accounting-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError(t('superadmin.accountingExportError'));
+    }
+  };
 
   const runAction = async (tenantId: string, action: () => Promise<void>) => {
     setBusyId(tenantId);
@@ -164,6 +207,16 @@ export function SuperAdminPage() {
           </table>
         </div>
       </section>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => void onAccountingExport()}
+          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800"
+        >
+          {t('superadmin.accountingExport')}
+        </button>
+      </div>
 
       <section className="grid gap-6 lg:grid-cols-2">
         <LogCard title={t('superadmin.payments.title')} items={payments} empty={t('superadmin.payments.empty')} />

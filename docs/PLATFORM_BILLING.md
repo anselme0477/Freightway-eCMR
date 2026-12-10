@@ -46,4 +46,4 @@ RPCs: `super_admin_overview`, `super_admin_list_tenants`, `super_admin_update_te
 
 ## Payment events
 
-Table `platform_payment_events` is populated by future Stripe/Mollie Edge Functions. MRR in overview is estimated from `plan` + `billing_interval` on tenants until then.
+Table `platform_payment_events` is populated by the `stripe-webhook` Edge Function (on hold until secrets + migration). Subscription UBL rows live in `platform_subscription_invoices`. Evening setup: **`docs/STRIPE_BILLING_EVENING.md`**.

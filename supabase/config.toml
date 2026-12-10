@@ -1,0 +1,3 @@
+# Stripe billing webhook — Stripe sends unsigned JWT; disable Supabase JWT verification.
+[functions.stripe-webhook]
+verify_jwt = false

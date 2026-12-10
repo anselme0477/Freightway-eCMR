@@ -68,6 +68,9 @@ const pt: Dict = {
   'superadmin.action.reactivate': 'Reactivate',
   'superadmin.payments.title': 'Recent payments',
   'superadmin.payments.empty': 'No payment events yet.',
+  'superadmin.accountingExport': 'Export accounting (CSV)',
+  'superadmin.accountingExportError': 'Could not export accounting data.',
+
   'superadmin.integrations.title': 'Integration failures',
   'superadmin.integrations.empty': 'No recent delivery failures.',
   'theme.toLight': 'Switch to light mode',
@@ -263,6 +266,15 @@ const pt: Dict = {
   'billing.settings.dispatcherOnly': 'Billing settings are visible to owners and dispatchers.',
   'billing.settings.planActiveHint':
     'Active subscription: {plan}. Upgrades open checkout when billing is enabled; your plan updates after payment or admin confirmation.',
+  'billing.settings.subscriptionBillingHint':
+    'Legal name, VAT, and Peppol are used on FreightWay subscription invoices (Stripe) and for Peppol delivery when configured.',
+  'billing.platformInvoices.title': 'FreightWay subscription invoices',
+  'billing.platformInvoices.subtitle': 'UBL files appear here after Stripe billing webhooks run (test or live).',
+  'billing.platformInvoices.empty': 'No platform invoices yet.',
+  'billing.platformInvoices.downloadUbl': 'Download UBL',
+  'billing.platformInvoices.loadError': 'Could not load subscription invoices.',
+  'billing.platformInvoices.downloadError': 'Could not download UBL.',
+  'billing.platformInvoices.unknownPlan': 'Subscription',
   'billing.usage.title': 'Annual e-CMR usage',
   'billing.usage.count': '{count} / {limit} CMRs this year',
   'billing.usage.hint': 'Limits follow your subscription tier (Stripe/Mollie billing can be wired later).',

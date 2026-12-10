@@ -47,10 +47,27 @@ function checkoutEnvKey(plan: Plan, interval: BillingInterval): CheckoutEnvKey {
   return `VITE_CHECKOUT_${tier}_${bill}` as CheckoutEnvKey;
 }
 
-export function planCheckoutUrl(plan: Plan, interval: BillingInterval): string | null {
+export type CheckoutContext = {
+  tenantId: string;
+  customerEmail?: string | null;
+};
+
+function appendCheckoutParams(url: string, ctx?: CheckoutContext): string {
+  try {
+    const parsed = new URL(url);
+    if (ctx?.tenantId) parsed.searchParams.set('client_reference_id', ctx.tenantId);
+    if (ctx?.customerEmail) parsed.searchParams.set('prefilled_email', ctx.customerEmail);
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+export function planCheckoutUrl(plan: Plan, interval: BillingInterval, ctx?: CheckoutContext): string | null {
   if (!CHECKOUT_PLANS.includes(plan)) return null;
   const url = env(checkoutEnvKey(plan, interval));
-  return url || null;
+  if (!url) return null;
+  return appendCheckoutParams(url, ctx);
 }
 
 export function canOpenPlanCheckout(plan: Plan, interval: BillingInterval): boolean {

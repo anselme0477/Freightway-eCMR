@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { useAuth } from '../../lib/AuthProvider';
+import { useTenant } from '../../lib/useTenant';
 import {
   canOpenPlanCheckout,
   isBillingCheckoutEnabled,
@@ -27,6 +29,8 @@ const PUBLIC_PLANS: Plan[] = ['start', 'plus', 'pro', 'enterprise'];
 
 export function PlanPricingCards({ currentPlan, canManagePlan = false }: PlanPricingCardsProps) {
   const { t } = useI18n();
+  const { tenant } = useTenant();
+  const { user } = useAuth();
   const [interval, setInterval] = useState<BillingInterval>('monthly');
   const [notice, setNotice] = useState<string | null>(null);
   const active = normalizePlan(currentPlan);
@@ -48,7 +52,11 @@ export function PlanPricingCards({ currentPlan, canManagePlan = false }: PlanPri
       return;
     }
 
-    const url = planCheckoutUrl(target, interval);
+    const checkoutCtx =
+      tenant?.id != null
+        ? { tenantId: tenant.id, customerEmail: user?.email ?? null }
+        : undefined;
+    const url = planCheckoutUrl(target, interval, checkoutCtx);
     if (!url) {
       setNotice(t('billing.pricing.checkoutSoon'));
       return;
