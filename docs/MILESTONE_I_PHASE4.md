@@ -18,11 +18,8 @@ Existing tenants without archive settings still fall back to `legacy_public` in 
 
 ## Ops
 
-Schedule daily (Supabase cron or external):
-
-```sql
-SELECT public.purge_expired_staging_files();
-```
+Daily job: enable **pg_cron**, then run `supabase/manual/milestone_i_ops_purge_cron_supabase_paste.sql`.  
+See `docs/MILESTONE_I_OPS.md` (purge + PDF re-export).
 
 After first run, `#super-admin` shows last purge time.
 

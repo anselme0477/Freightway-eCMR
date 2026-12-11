@@ -125,7 +125,7 @@ Client sync lives mainly in `modules/ecmr/ecmrRemote.ts`, `EcmrStore.tsx`, and d
 
 - [ ] Run `20261209000000_platform_plans_super_admin.sql` + promote super admin + smoke `#super-admin`
 - [ ] Wire Stripe/Mollie → `platform_payment_events`
-- [ ] Schedule `purge_expired_staging_files()` (daily)
+- [x] Enable pg_cron + daily `purge_expired_staging_files` cron (Milestone I ops)
 
 ## Conventions for AI edits
 
