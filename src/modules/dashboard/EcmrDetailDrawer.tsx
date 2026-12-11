@@ -26,6 +26,7 @@ import { EcmrCalendarLinks } from './EcmrCalendarLinks';
 import { EcmrDriverAssign } from './EcmrDriverAssign';
 import { EcmrSealDialog } from './EcmrSealDialog';
 import { isRemoteEcmrId } from '../ecmr/ecmrRemote';
+import { formatVerificationCodeDisplay } from '../ecmr/verificationCode';
 
 type EcmrDetailDrawerProps = {
   order: EcmrOrder;
@@ -243,6 +244,11 @@ export function EcmrDetailDrawer({
             )}
             {order.sealedAt && (
               <p className="text-xs text-slate-500">{t('dash.seal.sealedAt', { time: formatTimestamp(order.sealedAt) })}</p>
+            )}
+            {order.verificationCode && (
+              <p className="font-mono text-xs text-slate-600 dark:text-slate-400">
+                {t('dash.seal.verificationCode')}: {formatVerificationCodeDisplay(order.verificationCode)}
+              </p>
             )}
             <PublicTrackLink referenceNumber={order.referenceNumber} />
             {canDispatch && isRemoteEcmrId(order.id) && (

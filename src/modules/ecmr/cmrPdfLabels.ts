@@ -50,6 +50,7 @@ export const CMR_PDF_FIELDS: Record<string, CmrPdfBilingualLabel> = {
   approval: { fr: 'Approbation', en: 'Approval' },
   legalStatus: { fr: 'Statut juridique', en: 'Legal status' },
   documentHash: { fr: 'Empreinte document (SHA-256)', en: 'Document fingerprint (SHA-256)' },
+  verificationCode: { fr: 'Code de vérification routière', en: 'Roadside verification code' },
   generated: { fr: 'Généré le', en: 'Generated' },
 };
 

@@ -38,6 +38,7 @@ export type EcmrRow = {
   sealed_at: string | null;
   roadside_visible_until: string | null;
   seal_export_hash: string | null;
+  verification_code: string | null;
 };
 
 export type EcmrInsert = Pick<
@@ -56,7 +57,7 @@ export type EcmrInsert = Pick<
 >;
 
 const ECMR_COLUMNS =
-  'id, tenant_id, created_at, updated_at, approved_at, official_cmr_number, activated_at, immutable_at, reference_number, truck_license_plate, trailer_license_plate, driver_name, status, cargo_details, document_url, location_lat, location_lng, signature_shipper, signature_carrier, signature_consignee, legal_data, sealed_at, roadside_visible_until, seal_export_hash';
+  'id, tenant_id, created_at, updated_at, approved_at, official_cmr_number, activated_at, immutable_at, reference_number, truck_license_plate, trailer_license_plate, driver_name, status, cargo_details, document_url, location_lat, location_lng, signature_shipper, signature_carrier, signature_consignee, legal_data, sealed_at, roadside_visible_until, seal_export_hash, verification_code';
 
 const REMOTE_ECMR_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -144,6 +145,7 @@ export function mergeRowIntoOrder(row: EcmrRow, existing: EcmrOrder | undefined)
     sealedAt: row.sealed_at ?? existing.sealedAt,
     roadsideVisibleUntil: row.roadside_visible_until ?? existing.roadsideVisibleUntil,
     sealExportHash: row.seal_export_hash ?? existing.sealExportHash,
+    verificationCode: row.verification_code ?? existing.verificationCode,
     history: statusChanged
       ? [...existing.history, { status: row.status, at: row.updated_at ?? new Date().toISOString(), source: 'driver' }]
       : existing.history,
@@ -224,6 +226,7 @@ export function rowToOrder(row: EcmrRow): EcmrOrder {
     sealedAt: row.sealed_at ?? null,
     roadsideVisibleUntil: row.roadside_visible_until ?? null,
     sealExportHash: row.seal_export_hash ?? null,
+    verificationCode: row.verification_code ?? null,
   };
 }
 

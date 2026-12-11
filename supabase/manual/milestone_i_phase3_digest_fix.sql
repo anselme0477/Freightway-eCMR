@@ -1,0 +1,2 @@
+-- Deprecated: use milestone_i_phase3_supabase_paste.sql (full script, top to bottom).
+-- The digest-only patch fails if normalize_verification_code / pepper were never created.

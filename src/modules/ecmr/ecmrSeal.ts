@@ -6,6 +6,7 @@ export type SealRoadsideResult = {
   sealedAt: string;
   roadsideVisibleUntil: string | null;
   sealExportHash: string | null;
+  verificationCode: string | null;
 };
 
 /** Default “ready to seal” — same rules as Milestone I plan. */
@@ -41,6 +42,7 @@ export async function sealEcmrForRoadside(
     sealedAt,
     roadsideVisibleUntil: typeof row.roadside_visible_until === 'string' ? row.roadside_visible_until : null,
     sealExportHash: typeof row.seal_export_hash === 'string' ? row.seal_export_hash : null,
+    verificationCode: typeof row.verification_code === 'string' ? row.verification_code : null,
   };
 }
 
@@ -50,5 +52,6 @@ export function applySealResultToOrder(order: EcmrOrder, seal: SealRoadsideResul
     sealedAt: seal.sealedAt,
     roadsideVisibleUntil: seal.roadsideVisibleUntil,
     sealExportHash: seal.sealExportHash,
+    verificationCode: seal.verificationCode ?? order.verificationCode,
   };
 }

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import jsQR from 'jsqr';
 import { X } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
-import { referenceFromQrPayload } from '../ecmr/ecmrQr';
+import { parseEcmrQrScan, type EcmrQrScan } from '../ecmr/ecmrQr';
 
 type QrScannerModalProps = {
-  onDetect: (reference: string) => void;
+  onDetect: (scan: EcmrQrScan) => void;
   onClose: () => void;
 };
 
@@ -38,10 +38,10 @@ export function QrScannerModal({ onDetect, onClose }: QrScannerModalProps) {
         ctx.drawImage(video, 0, 0, width, height);
         const image = ctx.getImageData(0, 0, width, height);
         const code = jsQR(image.data, width, height, { inversionAttempts: 'dontInvert' });
-        const reference = code ? referenceFromQrPayload(code.data) : null;
-        if (reference) {
+        const parsed = code ? parseEcmrQrScan(code.data) : null;
+        if (parsed) {
           stopped = true;
-          onDetectRef.current(reference);
+          onDetectRef.current(parsed);
           return;
         }
       }
@@ -74,8 +74,10 @@ export function QrScannerModal({ onDetect, onClose }: QrScannerModalProps) {
 
   const submitManual = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const reference = manualReference.trim().toUpperCase();
-    if (reference) onDetect(reference);
+    const trimmed = manualReference.trim();
+    const parsed = parseEcmrQrScan(trimmed);
+    if (parsed) onDetect(parsed);
+    else if (trimmed) onDetect({ kind: 'reference', value: trimmed.toUpperCase() });
   };
 
   return (

@@ -3,10 +3,12 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { formatTimestamp } from '../ecmr/format';
 import { isEcmrStatus } from '../ecmr/types';
 import { STATUS_LABEL_KEY } from '../ecmr/status';
-import { fetchPublicTrack, type PublicTrackResult } from './publicEcmr';
+import { formatVerificationCodeDisplay, isVerificationCode26 } from '../ecmr/verificationCode';
+import { fetchPublicTrack, fetchPublicTrackByCode, type PublicTrackResult } from './publicEcmr';
 
 type TrackPageProps = {
   initialRef?: string;
+  initialCode?: string;
 };
 
 function verifyHref(ref: string, lang?: string): string {
@@ -15,10 +17,11 @@ function verifyHref(ref: string, lang?: string): string {
   return `#verify?${params.toString()}`;
 }
 
-export function TrackPage({ initialRef = '' }: TrackPageProps) {
+export function TrackPage({ initialRef = '', initialCode = '' }: TrackPageProps) {
   const { t, lang } = useI18n();
-  const [lookup, setLookup] = useState(initialRef);
-  const [result, setResult] = useState<PublicTrackResult | null | 'loading' | 'missing'>(initialRef ? 'loading' : null);
+  const seed = initialCode.trim() || initialRef.trim();
+  const [lookup, setLookup] = useState(initialCode.trim() ? formatVerificationCodeDisplay(initialCode) : initialRef);
+  const [result, setResult] = useState<PublicTrackResult | null | 'loading' | 'missing'>(seed ? 'loading' : null);
   const [error, setError] = useState(false);
 
   const load = async (value: string) => {
@@ -27,7 +30,9 @@ export function TrackPage({ initialRef = '' }: TrackPageProps) {
     setResult('loading');
     setError(false);
     try {
-      const data = await fetchPublicTrack(trimmed);
+      const data = isVerificationCode26(trimmed)
+        ? await fetchPublicTrackByCode(trimmed)
+        : await fetchPublicTrack(trimmed);
       setResult(data ?? 'missing');
     } catch {
       setError(true);
@@ -36,20 +41,27 @@ export function TrackPage({ initialRef = '' }: TrackPageProps) {
   };
 
   useEffect(() => {
-    if (initialRef.trim()) void load(initialRef);
-  }, [initialRef]);
+    if (initialCode.trim()) void load(initialCode);
+    else if (initialRef.trim()) void load(initialRef);
+  }, [initialRef, initialCode]);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = lookup.trim();
     if (!trimmed) return;
-    window.location.hash = `track?ref=${encodeURIComponent(trimmed)}${lang ? `&lang=${lang}` : ''}`;
+    if (isVerificationCode26(trimmed)) {
+      const display = formatVerificationCodeDisplay(trimmed);
+      window.location.hash = `v?c=${encodeURIComponent(display)}${lang ? `&lang=${lang}` : ''}`;
+    } else {
+      window.location.hash = `track?ref=${encodeURIComponent(trimmed)}${lang ? `&lang=${lang}` : ''}`;
+    }
     void load(trimmed);
   };
 
   return (
     <div className="space-y-6">
       <p className="text-sm text-slate-600 dark:text-slate-400">{t('public.track.subtitle')}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">{t('public.track.codeHint')}</p>
       <form className="space-y-3" onSubmit={onSubmit}>
         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
           {t('public.track.lookupLabel')}

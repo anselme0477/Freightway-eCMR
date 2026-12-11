@@ -117,6 +117,8 @@ RPCs:
 
 **Goal:** Non-guessable public lookup; QR points to verify/track by code.
 
+**Shipped (code):** `#v?c=`, `public_lookup_by_code`, PDF QR, migration `20261211120000`. See `docs/MILESTONE_I_PHASE3.md`.
+
 | Task | Detail |
 |------|--------|
 | P3.1 | `generateVerificationCode26()` Crockford; store `verification_code_hash` (HMAC or SHA-256 with server pepper in Edge/DB). |

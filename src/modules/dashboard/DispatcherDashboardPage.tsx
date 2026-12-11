@@ -5,6 +5,8 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { useEcmrStore } from '../ecmr/EcmrStore';
 import type { EcmrOrder, EcmrStatus } from '../ecmr/types';
 import { activateEcmr, approveEcmr, duplicateEcmr, mergeRowIntoOrder, updateEcmrStatus } from '../ecmr/ecmrRemote';
+import type { EcmrQrScan } from '../ecmr/ecmrQr';
+import { formatVerificationCodeDisplay } from '../ecmr/verificationCode';
 import { CreateCmrModal } from './CreateCmrModal';
 import { useLiveEcmrs } from './useLiveEcmrs';
 import { DiscrepancyAlert } from './notifications/DiscrepancyAlert';
@@ -50,15 +52,28 @@ export function DispatcherDashboardPage() {
   );
 
   const handleScanned = useCallback(
-    (reference: string) => {
+    (scan: EcmrQrScan) => {
       setScannerOpen(false);
-      const match = orders.find((order) => order.referenceNumber.toUpperCase() === reference);
-      if (!match) {
-        setScanMessage(t('dash.scan.notFound', { ref: reference }));
+      if (scan.kind === 'reference') {
+        const match = orders.find((order) => order.referenceNumber.toUpperCase() === scan.value.toUpperCase());
+        if (!match) {
+          setScanMessage(t('dash.scan.notFound', { ref: scan.value }));
+          return;
+        }
+        setScanMessage(null);
+        openOrder(match.id);
+        return;
+      }
+      const match = orders.find(
+        (order) => order.verificationCode && order.verificationCode.toUpperCase() === scan.value.toUpperCase(),
+      );
+      if (match) {
+        setScanMessage(null);
+        openOrder(match.id);
         return;
       }
       setScanMessage(null);
-      openOrder(match.id);
+      window.location.hash = `v?c=${encodeURIComponent(formatVerificationCodeDisplay(scan.value))}`;
     },
     [orders, t, openOrder],
   );

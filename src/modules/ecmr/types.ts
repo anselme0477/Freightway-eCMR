@@ -76,6 +76,7 @@ export type EcmrOrder = {
   sealedAt: string | null;
   roadsideVisibleUntil: string | null;
   sealExportHash: string | null;
+  verificationCode: string | null;
 };
 
 export type NewEcmrInput = {
@@ -108,6 +109,7 @@ export function normalizeOrder(order: EcmrOrder): EcmrOrder {
     sealedAt: order.sealedAt ?? null,
     roadsideVisibleUntil: order.roadsideVisibleUntil ?? null,
     sealExportHash: order.sealExportHash ?? null,
+    verificationCode: order.verificationCode ?? null,
   };
 }
 

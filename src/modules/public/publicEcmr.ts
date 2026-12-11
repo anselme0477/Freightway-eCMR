@@ -49,9 +49,7 @@ function asString(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-export async function fetchPublicTrack(lookup: string): Promise<PublicTrackResult | null> {
-  const { data, error } = await supabase.rpc('public_track_ecmr', { p_lookup: lookup.trim() });
-  if (error) throw error;
+function mapPublicTrackPayload(data: unknown): PublicTrackResult | null {
   if (typeof data !== 'object' || data === null || !(data as { found?: boolean }).found) return null;
   const row = data as Record<string, unknown>;
   const mode = row.mode === 'sealed_expired' ? 'sealed_expired' : 'live';
@@ -87,6 +85,18 @@ export async function fetchPublicTrack(lookup: string): Promise<PublicTrackResul
     sealedAt: typeof row.sealed_at === 'string' ? row.sealed_at : null,
     roadsideVisibleUntil: typeof row.roadside_visible_until === 'string' ? row.roadside_visible_until : null,
   };
+}
+
+export async function fetchPublicTrack(lookup: string): Promise<PublicTrackResult | null> {
+  const { data, error } = await supabase.rpc('public_track_ecmr', { p_lookup: lookup.trim() });
+  if (error) throw error;
+  return mapPublicTrackPayload(data);
+}
+
+export async function fetchPublicTrackByCode(code: string): Promise<PublicTrackResult | null> {
+  const { data, error } = await supabase.rpc('public_lookup_by_code', { p_code: code.trim() });
+  if (error) throw error;
+  return mapPublicTrackPayload(data);
 }
 
 export async function fetchPublicVerify(lookup: string, exportHash: string): Promise<PublicVerifyResult> {

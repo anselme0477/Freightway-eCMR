@@ -7,7 +7,10 @@ import {
   formatBilingualLabel,
   type CmrPdfBilingualLabel,
 } from './cmrPdfLabels';
+import QRCode from 'qrcode';
+import { buildPublicCodeUrl } from '../public/publicRoutes';
 import { sha256HexFromBytes } from './ecmrDocumentHash';
+import { formatVerificationCodeDisplay } from './verificationCode';
 import { formatTimestamp } from './format';
 import { supabase } from '../../lib/supabase';
 import { deliverEcmrArchiveWebhook } from '../storage/archiveWebhook';
@@ -46,7 +49,11 @@ export function ecmrPdfFileName(order: EcmrOrder): string {
   return `${order.referenceNumber}${suffix}${isLegallySigned(order) ? '-finalized' : ''}.pdf`;
 }
 
-export function createEcmrPdf(order: EcmrOrder, exportHash: string): jsPDF {
+type EcmrPdfOptions = {
+  verificationQrDataUrl?: string;
+};
+
+export function createEcmrPdf(order: EcmrOrder, exportHash: string, options?: EcmrPdfOptions): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   let y = MARGIN_MM;
   const legal = order.legalData;
@@ -256,6 +263,21 @@ export function createEcmrPdf(order: EcmrOrder, exportHash: string): jsPDF {
 
   writeSignatures();
 
+  if (options?.verificationQrDataUrl && order.verificationCode) {
+    ensureSpace(36);
+    doc.addImage(options.verificationQrDataUrl, 'PNG', MARGIN_MM, y, 30, 30);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(40);
+    const codeLabel = formatBilingualLabel(CMR_PDF_FIELDS.verificationCode);
+    const codeText = formatVerificationCodeDisplay(order.verificationCode);
+    doc.text(codeLabel, MARGIN_MM + 34, y + 8);
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(9);
+    doc.text(codeText, MARGIN_MM + 34, y + 14);
+    y += 34;
+  }
+
   ensureSpace(LINE_HEIGHT_MM * 3);
   doc.setFont('courier', 'normal');
   doc.setFontSize(7);
@@ -273,15 +295,22 @@ export function createEcmrPdf(order: EcmrOrder, exportHash: string): jsPDF {
 }
 
 /** Fixed-point hash so footer fingerprint equals SHA-256 of the delivered PDF bytes. */
+async function verificationQrForOrder(order: EcmrOrder): Promise<string | undefined> {
+  if (!order.verificationCode) return undefined;
+  return QRCode.toDataURL(buildPublicCodeUrl(order.verificationCode), { margin: 0, width: 160 });
+}
+
 export async function buildEcmrPdfWithStableHash(order: EcmrOrder): Promise<{ exportHash: string; doc: jsPDF }> {
+  const verificationQrDataUrl = await verificationQrForOrder(order);
+  const pdfOptions = verificationQrDataUrl ? { verificationQrDataUrl } : undefined;
   let exportHash = '0'.repeat(64);
-  let doc = createEcmrPdf(order, exportHash);
+  let doc = createEcmrPdf(order, exportHash, pdfOptions);
   for (let i = 0; i < 6; i++) {
     const bytes = doc.output('arraybuffer') as ArrayBuffer;
     const next = await sha256HexFromBytes(bytes);
     if (next === exportHash) break;
     exportHash = next;
-    doc = createEcmrPdf(order, exportHash);
+    doc = createEcmrPdf(order, exportHash, pdfOptions);
   }
   return { exportHash, doc };
 }

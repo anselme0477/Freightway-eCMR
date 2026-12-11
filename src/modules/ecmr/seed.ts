@@ -40,6 +40,7 @@ function seedOrder(
     sealedAt: null,
     roadsideVisibleUntil: null,
     sealExportHash: null,
+    verificationCode: null,
   };
 }
 

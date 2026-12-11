@@ -19,8 +19,10 @@ import { PublicShell } from './modules/public/PublicShell';
 import { TrackPage } from './modules/public/TrackPage';
 import { VerifyPage } from './modules/public/VerifyPage';
 import {
+  parsePublicCodeHash,
   parsePublicTrackHash,
   parsePublicVerifyHash,
+  shouldRenderPublicCode,
   shouldRenderPublicTrack,
   shouldRenderPublicVerify,
 } from './modules/public/publicRoutes';
@@ -48,6 +50,16 @@ export default function App() {
           <WbReportPage slug={reportParams.slug} />
         </main>
       </div>
+    );
+  }
+
+  const codeParams = parsePublicCodeHash();
+  if (codeParams && shouldRenderPublicCode(hasSession)) {
+    const code = codeParams === 'code-empty' ? '' : codeParams.code;
+    return (
+      <PublicShell title={t('public.track.title')}>
+        <TrackPage initialCode={code} />
+      </PublicShell>
     );
   }
 
