@@ -11,6 +11,10 @@ export type SuperAdminOverview = {
   mrrEur: number;
   arrEur: number;
   ecmrTotal: number;
+  ecmrSealed: number;
+  ecmrSealedPct: number;
+  stagingPurgeLastRunAt: string | null;
+  stagingPurgeLastCount: number | null;
 };
 
 export type SuperAdminTenantRow = {
@@ -38,6 +42,13 @@ function parseOverview(row: Record<string, unknown>): SuperAdminOverview {
     mrrEur: Number(row.mrr_eur ?? 0),
     arrEur: Number(row.arr_eur ?? 0),
     ecmrTotal: Number(row.ecmr_total ?? 0),
+    ecmrSealed: Number(row.ecmr_sealed ?? 0),
+    ecmrSealedPct: Number(row.ecmr_sealed_pct ?? 0),
+    stagingPurgeLastRunAt: typeof row.staging_purge_last_run_at === 'string' ? row.staging_purge_last_run_at : null,
+    stagingPurgeLastCount:
+      row.staging_purge_last_count === null || row.staging_purge_last_count === undefined
+        ? null
+        : Number(row.staging_purge_last_count),
   };
 }
 

@@ -4,7 +4,12 @@ import { formatTimestamp } from '../ecmr/format';
 import { isEcmrStatus } from '../ecmr/types';
 import { STATUS_LABEL_KEY } from '../ecmr/status';
 import { formatVerificationCodeDisplay, isVerificationCode26 } from '../ecmr/verificationCode';
-import { fetchPublicTrack, fetchPublicTrackByCode, type PublicTrackResult } from './publicEcmr';
+import {
+  fetchPublicTrack,
+  fetchPublicTrackByCode,
+  PublicRateLimitedError,
+  type PublicTrackResult,
+} from './publicEcmr';
 
 type TrackPageProps = {
   initialRef?: string;
@@ -23,18 +28,25 @@ export function TrackPage({ initialRef = '', initialCode = '' }: TrackPageProps)
   const [lookup, setLookup] = useState(initialCode.trim() ? formatVerificationCodeDisplay(initialCode) : initialRef);
   const [result, setResult] = useState<PublicTrackResult | null | 'loading' | 'missing'>(seed ? 'loading' : null);
   const [error, setError] = useState(false);
+  const [rateLimited, setRateLimited] = useState(false);
 
   const load = async (value: string) => {
     const trimmed = value.trim();
     if (!trimmed) return;
     setResult('loading');
     setError(false);
+    setRateLimited(false);
     try {
       const data = isVerificationCode26(trimmed)
         ? await fetchPublicTrackByCode(trimmed)
         : await fetchPublicTrack(trimmed);
       setResult(data ?? 'missing');
-    } catch {
+    } catch (err) {
+      if (err instanceof PublicRateLimitedError) {
+        setRateLimited(true);
+        setResult(null);
+        return;
+      }
       setError(true);
       setResult(null);
     }
@@ -78,6 +90,7 @@ export function TrackPage({ initialRef = '', initialCode = '' }: TrackPageProps)
         </button>
       </form>
 
+      {rateLimited && <p className="text-sm text-amber-800 dark:text-amber-300">{t('public.track.rateLimited')}</p>}
       {error && <p className="text-sm text-red-600">{t('public.track.error')}</p>}
       {result === 'loading' && <p className="text-sm text-slate-500">{t('common.loading')}</p>}
       {result === 'missing' && <p className="text-sm text-amber-700 dark:text-amber-400">{t('public.track.notFound')}</p>}

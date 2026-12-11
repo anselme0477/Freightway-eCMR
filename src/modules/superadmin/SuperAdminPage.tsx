@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { formatTimestamp } from '../ecmr/format';
 import { PLANS, type Plan } from '../../lib/planConfig';
 import { fetchSuperAdminAccountingExport } from '../billing/platformBilling';
 import {
@@ -119,6 +120,20 @@ export function SuperAdminPage() {
           <Kpi label={t('superadmin.kpi.plus')} value={String(overview.planPlus)} />
           <Kpi label={t('superadmin.kpi.pro')} value={String(overview.planPro)} />
           <Kpi label={t('superadmin.kpi.enterprise')} value={String(overview.planEnterprise)} />
+          <Kpi
+            label={t('superadmin.kpi.sealedPct')}
+            value={`${overview.ecmrSealedPct}% (${overview.ecmrSealed}/${overview.ecmrTotal})`}
+          />
+          <Kpi
+            label={t('superadmin.kpi.stagingPurge')}
+            value={
+              overview.stagingPurgeLastRunAt
+                ? `${formatTimestamp(overview.stagingPurgeLastRunAt)} · ${t('superadmin.kpi.stagingPurgeCount', {
+                    count: overview.stagingPurgeLastCount ?? 0,
+                  })}`
+                : t('superadmin.kpi.stagingPurgeNever')
+            }
+          />
         </section>
       )}
 

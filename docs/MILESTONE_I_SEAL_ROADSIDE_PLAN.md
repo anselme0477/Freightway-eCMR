@@ -137,6 +137,8 @@ RPCs:
 - Super-admin metric: % sealed, staging purge last run.  
 - Optional enterprise: external timestamp (TSA) — backlog.
 
+**Shipped (code):** migration `20261211180000_milestone_i_phase4_hardening.sql`, UI rate-limit copy, super-admin KPIs. See `docs/MILESTONE_I_PHASE4.md`.
+
 **Billing (parallel track):** FreightWay Stripe test → Payment Links → live when BE VAT ready — unchanged by Milestone I.
 
 ---

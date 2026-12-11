@@ -49,7 +49,21 @@ function asString(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+export class PublicRateLimitedError extends Error {
+  constructor() {
+    super('rate_limited');
+    this.name = 'PublicRateLimitedError';
+  }
+}
+
+function assertNotRateLimited(data: unknown): void {
+  if (typeof data === 'object' && data !== null && (data as { error?: string }).error === 'rate_limited') {
+    throw new PublicRateLimitedError();
+  }
+}
+
 function mapPublicTrackPayload(data: unknown): PublicTrackResult | null {
+  assertNotRateLimited(data);
   if (typeof data !== 'object' || data === null || !(data as { found?: boolean }).found) return null;
   const row = data as Record<string, unknown>;
   const mode = row.mode === 'sealed_expired' ? 'sealed_expired' : 'live';
@@ -105,6 +119,7 @@ export async function fetchPublicVerify(lookup: string, exportHash: string): Pro
     p_export_hash: normalizeExportHashHex(exportHash),
   });
   if (error) throw error;
+  assertNotRateLimited(data);
   if (typeof data !== 'object' || data === null) return { found: false, valid: false };
   const row = data as Record<string, unknown>;
   return {

@@ -2,7 +2,7 @@ import { type DragEvent, type FormEvent, useEffect, useRef, useState } from 'rea
 import { useI18n } from '../../i18n/I18nProvider';
 import { normalizeExportHashHex, sha256HexFromPdfFile } from '../ecmr/ecmrDocumentHash';
 import { formatTimestamp } from '../ecmr/format';
-import { fetchPublicVerify, type PublicVerifyResult } from './publicEcmr';
+import { fetchPublicVerify, PublicRateLimitedError, type PublicVerifyResult } from './publicEcmr';
 
 type VerifyPageProps = {
   initialRef?: string;
@@ -22,6 +22,7 @@ export function VerifyPage({ initialRef = '', initialHash = '' }: VerifyPageProp
   const [dropBusy, setDropBusy] = useState(false);
   const [error, setError] = useState(false);
   const [dropError, setDropError] = useState(false);
+  const [rateLimited, setRateLimited] = useState(false);
   const [droppedName, setDroppedName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -30,12 +31,17 @@ export function VerifyPage({ initialRef = '', initialHash = '' }: VerifyPageProp
     if (ref.trim().length < 2 || !isValidExportHash(normalized)) return;
     setBusy(true);
     setError(false);
+    setRateLimited(false);
     setResult(null);
     try {
       const data = await fetchPublicVerify(ref, normalized);
       setResult(data);
-    } catch {
-      setError(true);
+    } catch (err) {
+      if (err instanceof PublicRateLimitedError) {
+        setRateLimited(true);
+      } else {
+        setError(true);
+      }
     } finally {
       setBusy(false);
     }
@@ -141,6 +147,7 @@ export function VerifyPage({ initialRef = '', initialHash = '' }: VerifyPageProp
         </button>
       </form>
 
+      {rateLimited && <p className="text-sm text-amber-800 dark:text-amber-300">{t('public.verify.rateLimited')}</p>}
       {error && <p className="text-sm text-red-600">{t('public.verify.error')}</p>}
 
       {result && !result.found && <p className="text-sm text-amber-700">{t('public.track.notFound')}</p>}
