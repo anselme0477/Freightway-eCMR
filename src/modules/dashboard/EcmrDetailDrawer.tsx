@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { Check, Download, X } from 'lucide-react';
+import { Check, Download, ShieldCheck, X } from 'lucide-react';
 import { useI18n, type TranslationKey } from '../../i18n/I18nProvider';
 import { formatTimestamp } from '../ecmr/format';
 import { downloadEcmrPdf } from '../ecmr/ecmrPdf';
+import {
+  applySealResultToOrder,
+  isReadyToSeal,
+  isRoadsideWindowActive,
+  sealEcmrForRoadside,
+} from '../ecmr/ecmrSeal';
 import { EcmrStatusBadge } from '../ecmr/EcmrStatusBadge';
 import { LegalBadge } from '../ecmr/LegalBadge';
 import { isLegallySigned } from '../ecmr/signatures';
@@ -18,6 +24,7 @@ import { StagingDocumentImage } from './StagingDocumentImage';
 import { EcmrFreightPanel } from './EcmrFreightPanel';
 import { EcmrCalendarLinks } from './EcmrCalendarLinks';
 import { EcmrDriverAssign } from './EcmrDriverAssign';
+import { EcmrSealDialog } from './EcmrSealDialog';
 import { isRemoteEcmrId } from '../ecmr/ecmrRemote';
 
 type EcmrDetailDrawerProps = {
@@ -29,6 +36,7 @@ type EcmrDetailDrawerProps = {
   onEditLegal: () => void;
   onDuplicate: () => void;
   canDispatch: boolean;
+  onOrderUpdate?: (order: EcmrOrder) => void;
 };
 
 type LogEntry = { at: string; text: string };
@@ -52,10 +60,64 @@ export function EcmrDetailDrawer({
   onEditLegal,
   onDuplicate,
   canDispatch,
+  onOrderUpdate,
 }: EcmrDetailDrawerProps) {
   const { t } = useI18n();
   const [draftStatus, setDraftStatus] = useState<EcmrStatus>(order.status);
+  const [sealDialog, setSealDialog] = useState<'manual' | 'reexport' | null>(null);
+  const [extendRoadside, setExtendRoadside] = useState(false);
+  const [sealBusy, setSealBusy] = useState(false);
+  const [downloadBusy, setDownloadBusy] = useState(false);
   const documentUrl = order.documentUrls[0] ?? null;
+  const remote = isRemoteEcmrId(order.id);
+  const readyToSeal = isReadyToSeal(order);
+  const roadsideActive = isRoadsideWindowActive(order);
+
+  const pushOrder = (next: EcmrOrder) => {
+    onOrderUpdate?.(next);
+  };
+
+  const runSeal = async (opts: { sealExportHash?: string; resetRoadside?: boolean }) => {
+    if (!remote) return;
+    setSealBusy(true);
+    try {
+      const result = await sealEcmrForRoadside(order.id, opts);
+      pushOrder(applySealResultToOrder(order, result));
+    } finally {
+      setSealBusy(false);
+    }
+  };
+
+  const runDownload = async (opts: { sealAfter?: boolean; resetRoadside?: boolean; updateSealHashOnly?: boolean }) => {
+    setDownloadBusy(true);
+    try {
+      const exportHash = await downloadEcmrPdf(order);
+      if (remote && opts.sealAfter) {
+        await runSeal({ sealExportHash: exportHash, resetRoadside: opts.resetRoadside ?? false });
+      } else if (remote && opts.updateSealHashOnly) {
+        await runSeal({ sealExportHash: exportHash, resetRoadside: opts.resetRoadside ?? false });
+      }
+    } finally {
+      setDownloadBusy(false);
+    }
+  };
+
+  const handleDownloadClick = () => {
+    if (!remote) {
+      void runDownload({});
+      return;
+    }
+    if (order.sealedAt) {
+      setExtendRoadside(false);
+      setSealDialog('reexport');
+      return;
+    }
+    if (readyToSeal) {
+      void runDownload({ sealAfter: true });
+      return;
+    }
+    void runDownload({});
+  };
 
   const log: LogEntry[] = [
     ...order.history.map((entry, index) => ({
@@ -128,6 +190,19 @@ export function EcmrDetailDrawer({
                 </span>
               )}
               {isLegallySigned(order) && <LegalBadge />}
+              {remote && order.sealedAt && (
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    roadsideActive
+                      ? 'bg-ocean-100 text-ocean-800 dark:bg-ocean-500/20 dark:text-ocean-300'
+                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                  }`}
+                >
+                  {roadsideActive && order.roadsideVisibleUntil
+                    ? t('dash.seal.chipActive', { time: formatTimestamp(order.roadsideVisibleUntil) })
+                    : t('dash.seal.chipExpired')}
+                </span>
+              )}
             </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
               <DetailItem label={t('dash.drawer.truck')} value={order.truckLicensePlate} mono />
@@ -145,12 +220,30 @@ export function EcmrDetailDrawer({
             </dl>
             <button
               type="button"
-              onClick={() => void downloadEcmrPdf(order)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:ring-offset-slate-900"
+              disabled={downloadBusy || sealBusy}
+              onClick={handleDownloadClick}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2 disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:ring-offset-slate-900"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              {t('dash.drawer.downloadPdf')}
+              {downloadBusy ? t('common.loading') : t('dash.drawer.downloadPdf')}
             </button>
+            {canDispatch && remote && !order.sealedAt && !readyToSeal && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t('dash.seal.hintNotReady')}</p>
+            )}
+            {canDispatch && remote && (
+              <button
+                type="button"
+                disabled={sealBusy || downloadBusy || order.sealedAt !== null}
+                onClick={() => setSealDialog('manual')}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ocean-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ocean-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800"
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                {t('dash.seal.button')}
+              </button>
+            )}
+            {order.sealedAt && (
+              <p className="text-xs text-slate-500">{t('dash.seal.sealedAt', { time: formatTimestamp(order.sealedAt) })}</p>
+            )}
             <PublicTrackLink referenceNumber={order.referenceNumber} />
             {canDispatch && isRemoteEcmrId(order.id) && (
               <section className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
@@ -261,6 +354,52 @@ export function EcmrDetailDrawer({
           </section>
         </div>
       </aside>
+
+      {sealDialog === 'manual' && (
+        <EcmrSealDialog
+          title={t('dash.seal.confirmTitle')}
+          confirmLabel={t('dash.seal.button')}
+          busy={sealBusy}
+          onClose={() => setSealDialog(null)}
+          onConfirm={() => {
+            void (async () => {
+              await runSeal({});
+              setSealDialog(null);
+            })();
+          }}
+        >
+          <p>{t('dash.seal.confirmBody')}</p>
+          {!readyToSeal && (
+            <p className="mt-2 text-amber-800 dark:text-amber-300">{t('dash.seal.hintNotReady')}</p>
+          )}
+        </EcmrSealDialog>
+      )}
+
+      {sealDialog === 'reexport' && order.sealedAt && (
+        <EcmrSealDialog
+          title={t('dash.seal.reexportTitle')}
+          confirmLabel={t('dash.seal.updateHash')}
+          busy={downloadBusy || sealBusy}
+          onClose={() => setSealDialog(null)}
+          onConfirm={() => {
+            void (async () => {
+              await runDownload({ updateSealHashOnly: true, resetRoadside: extendRoadside });
+              setSealDialog(null);
+            })();
+          }}
+        >
+          <p>{t('dash.seal.reexportBody', { time: formatTimestamp(order.sealedAt) })}</p>
+          <label className="mt-3 flex items-start gap-2">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={extendRoadside}
+              onChange={(e) => setExtendRoadside(e.target.checked)}
+            />
+            <span>{t('dash.seal.extendRoadside')}</span>
+          </label>
+        </EcmrSealDialog>
+      )}
     </div>
   );
 }

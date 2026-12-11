@@ -37,6 +37,9 @@ function seedOrder(
     signatures: [],
     locationStamp: null,
     fieldNotes: [],
+    sealedAt: null,
+    roadsideVisibleUntil: null,
+    sealExportHash: null,
   };
 }
 

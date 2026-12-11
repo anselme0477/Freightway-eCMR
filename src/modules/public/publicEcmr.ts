@@ -2,8 +2,11 @@ import { supabase } from '../../lib/supabase';
 import { normalizeExportHashHex } from '../ecmr/ecmrDocumentHash';
 import { normalizeEcmrStatus } from '../ecmr/statusNormalize';
 
-export type PublicTrackResult = {
+export type PublicTrackMode = 'live' | 'sealed_expired';
+
+export type PublicTrackResultLive = {
   found: true;
+  mode: 'live';
   referenceNumber: string;
   officialCmrNumber: string | null;
   status: string;
@@ -17,7 +20,20 @@ export type PublicTrackResult = {
   hasCarrierSignature: boolean;
   hasConsigneeSignature: boolean;
   exportHashPrefix: string;
+  sealedAt: string | null;
+  roadsideVisibleUntil: string | null;
 };
+
+export type PublicTrackResultExpired = {
+  found: true;
+  mode: 'sealed_expired';
+  referenceNumber: string;
+  officialCmrNumber: string | null;
+  sealedAt: string;
+  exportHashPrefix: string;
+};
+
+export type PublicTrackResult = PublicTrackResultLive | PublicTrackResultExpired;
 
 export type PublicVerifyResult = {
   found: boolean;
@@ -38,9 +54,23 @@ export async function fetchPublicTrack(lookup: string): Promise<PublicTrackResul
   if (error) throw error;
   if (typeof data !== 'object' || data === null || !(data as { found?: boolean }).found) return null;
   const row = data as Record<string, unknown>;
+  const mode = row.mode === 'sealed_expired' ? 'sealed_expired' : 'live';
+
+  if (mode === 'sealed_expired') {
+    return {
+      found: true,
+      mode: 'sealed_expired',
+      referenceNumber: asString(row.reference_number),
+      officialCmrNumber: typeof row.official_cmr_number === 'string' ? row.official_cmr_number : null,
+      sealedAt: asString(row.sealed_at),
+      exportHashPrefix: asString(row.export_hash_prefix),
+    };
+  }
+
   const status = normalizeEcmrStatus(row.status) ?? asString(row.status);
   return {
     found: true,
+    mode: 'live',
     referenceNumber: asString(row.reference_number),
     officialCmrNumber: typeof row.official_cmr_number === 'string' ? row.official_cmr_number : null,
     status,
@@ -54,6 +84,8 @@ export async function fetchPublicTrack(lookup: string): Promise<PublicTrackResul
     hasCarrierSignature: row.has_carrier_signature === true,
     hasConsigneeSignature: row.has_consignee_signature === true,
     exportHashPrefix: asString(row.export_hash_prefix),
+    sealedAt: typeof row.sealed_at === 'string' ? row.sealed_at : null,
+    roadsideVisibleUntil: typeof row.roadside_visible_until === 'string' ? row.roadside_visible_until : null,
   };
 }
 

@@ -73,6 +73,9 @@ export type EcmrOrder = {
   signatures: EcmrSignature[];
   locationStamp: LocationStamp | null;
   fieldNotes: FieldNote[];
+  sealedAt: string | null;
+  roadsideVisibleUntil: string | null;
+  sealExportHash: string | null;
 };
 
 export type NewEcmrInput = {
@@ -102,6 +105,9 @@ export function normalizeOrder(order: EcmrOrder): EcmrOrder {
     signatures: Array.isArray(order.signatures) ? order.signatures : [],
     locationStamp: order.locationStamp ?? null,
     fieldNotes: Array.isArray(order.fieldNotes) ? order.fieldNotes : [],
+    sealedAt: order.sealedAt ?? null,
+    roadsideVisibleUntil: order.roadsideVisibleUntil ?? null,
+    sealExportHash: order.sealExportHash ?? null,
   };
 }
 

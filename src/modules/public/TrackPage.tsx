@@ -9,6 +9,12 @@ type TrackPageProps = {
   initialRef?: string;
 };
 
+function verifyHref(ref: string, lang?: string): string {
+  const params = new URLSearchParams({ ref });
+  if (lang) params.set('lang', lang);
+  return `#verify?${params.toString()}`;
+}
+
 export function TrackPage({ initialRef = '' }: TrackPageProps) {
   const { t, lang } = useI18n();
   const [lookup, setLookup] = useState(initialRef);
@@ -64,7 +70,35 @@ export function TrackPage({ initialRef = '' }: TrackPageProps) {
       {result === 'loading' && <p className="text-sm text-slate-500">{t('common.loading')}</p>}
       {result === 'missing' && <p className="text-sm text-amber-700 dark:text-amber-400">{t('public.track.notFound')}</p>}
 
-      {result && result !== 'loading' && result !== 'missing' && (
+      {result && result !== 'loading' && result !== 'missing' && result.mode === 'sealed_expired' && (
+        <article className="space-y-4 rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/40">
+          <div>
+            <p className="text-xs font-semibold uppercase text-amber-800 dark:text-amber-300">{t('public.track.sealedExpiredTitle')}</p>
+            <p className="font-mono text-lg font-semibold text-slate-900 dark:text-white">{result.referenceNumber}</p>
+            {result.officialCmrNumber && (
+              <p className="mt-1 font-mono text-sm text-ocean-700 dark:text-ocean-300">
+                {t('public.track.official')}: {result.officialCmrNumber}
+              </p>
+            )}
+          </div>
+          <p className="text-sm text-slate-700 dark:text-slate-300">
+            {t('public.track.sealedExpiredBody', { time: formatTimestamp(result.sealedAt) })}
+          </p>
+          {result.exportHashPrefix && (
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              {t('public.track.hashHint', { prefix: result.exportHashPrefix })}
+            </p>
+          )}
+          <a
+            href={verifyHref(result.referenceNumber, lang)}
+            className="inline-flex w-full items-center justify-center rounded-lg bg-ocean-600 py-2.5 text-sm font-semibold text-white hover:bg-ocean-700"
+          >
+            {t('public.verify.open')}
+          </a>
+        </article>
+      )}
+
+      {result && result !== 'loading' && result !== 'missing' && result.mode === 'live' && (
         <article className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
           <div>
             <p className="text-xs font-semibold uppercase text-slate-500">{t('public.track.reference')}</p>
@@ -75,6 +109,11 @@ export function TrackPage({ initialRef = '' }: TrackPageProps) {
               </p>
             )}
           </div>
+          {result.roadsideVisibleUntil && (
+            <p className="rounded-lg bg-ocean-50 px-3 py-2 text-sm text-ocean-900 dark:bg-ocean-950/50 dark:text-ocean-200">
+              {t('public.track.roadsideUntil', { time: formatTimestamp(result.roadsideVisibleUntil) })}
+            </p>
+          )}
           <dl className="grid grid-cols-1 gap-3 text-sm">
             <div>
               <dt className="text-slate-500">{t('driver.form.status')}</dt>
@@ -109,9 +148,8 @@ export function TrackPage({ initialRef = '' }: TrackPageProps) {
           </dl>
           {result.exportHashPrefix && (
             <p className="text-xs text-slate-500">
-              {t('public.track.hashHint', { prefix: result.exportHashPrefix })}
-              {' '}
-              <a href="#verify" className="text-ocean-600 underline">
+              {t('public.track.hashHint', { prefix: result.exportHashPrefix })}{' '}
+              <a href={verifyHref(result.referenceNumber, lang)} className="text-ocean-600 underline">
                 {t('public.verify.open')}
               </a>
             </p>

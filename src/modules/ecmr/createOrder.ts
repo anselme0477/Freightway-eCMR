@@ -20,5 +20,8 @@ export function createEcmrOrder(input: NewEcmrInput, location: LocationStamp | n
     signatures: [],
     locationStamp: location,
     fieldNotes: note ? [note] : [],
+    sealedAt: null,
+    roadsideVisibleUntil: null,
+    sealExportHash: null,
   };
 }

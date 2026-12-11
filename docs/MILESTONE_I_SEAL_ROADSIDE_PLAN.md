@@ -85,6 +85,8 @@ After 48h, **public** `#track` / code lookup returns **sealed-expired** payload;
 
 **Goal:** 48h rich public track; then graceful expired + drop-PDF UX.
 
+**Shipped (code):** migration `20261211000000_milestone_i_phase2_seal_roadside.sql`, drawer seal + auto-seal on PDF, `#track` `sealed_expired` mode. **Requires SQL apply on Supabase** (see `docs/MILESTONE_I_PHASE2.md`).
+
 ### Database (migration)
 
 ```text

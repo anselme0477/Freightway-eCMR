@@ -211,6 +211,7 @@ export function DispatcherDashboardPage() {
           onEditLegal={() => selectedOrder && setEditorOrder(selectedOrder)}
           onDuplicate={() => void handleDuplicate()}
           canDispatch={canDispatch}
+          onOrderUpdate={(order) => ingestOrders([order])}
         />
       )}
 

@@ -293,7 +293,7 @@ export async function buildEcmrPdfBase64(order: EcmrOrder): Promise<{ exportHash
   return { exportHash, base64 };
 }
 
-export async function downloadEcmrPdf(order: EcmrOrder): Promise<void> {
+export async function downloadEcmrPdf(order: EcmrOrder): Promise<string> {
   const { exportHash, doc } = await buildEcmrPdfWithStableHash(order);
   doc.save(ecmrPdfFileName(order));
   if (order.id) {
@@ -311,5 +311,7 @@ export async function downloadEcmrPdf(order: EcmrOrder): Promise<void> {
     } else if (usesGdprStaging(settings.archiveMode)) {
       await supabase.rpc('mark_ecmr_staging_delivered', { p_ecmr_id: order.id });
     }
+    return exportHash;
   }
+  return exportHash;
 }
