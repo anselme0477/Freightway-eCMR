@@ -7,7 +7,7 @@ import {
   formatBilingualLabel,
   type CmrPdfBilingualLabel,
 } from './cmrPdfLabels';
-import { computeEcmrExportHash } from './ecmrDocumentHash';
+import { sha256HexFromBytes } from './ecmrDocumentHash';
 import { formatTimestamp } from './format';
 import { supabase } from '../../lib/supabase';
 import { deliverEcmrArchiveWebhook } from '../storage/archiveWebhook';
@@ -272,17 +272,30 @@ export function createEcmrPdf(order: EcmrOrder, exportHash: string): jsPDF {
   return doc;
 }
 
+/** Fixed-point hash so footer fingerprint equals SHA-256 of the delivered PDF bytes. */
+export async function buildEcmrPdfWithStableHash(order: EcmrOrder): Promise<{ exportHash: string; doc: jsPDF }> {
+  let exportHash = '0'.repeat(64);
+  let doc = createEcmrPdf(order, exportHash);
+  for (let i = 0; i < 6; i++) {
+    const bytes = doc.output('arraybuffer') as ArrayBuffer;
+    const next = await sha256HexFromBytes(bytes);
+    if (next === exportHash) break;
+    exportHash = next;
+    doc = createEcmrPdf(order, exportHash);
+  }
+  return { exportHash, doc };
+}
+
 export async function buildEcmrPdfBase64(order: EcmrOrder): Promise<{ exportHash: string; base64: string }> {
-  const exportHash = await computeEcmrExportHash(order);
-  const doc = createEcmrPdf(order, exportHash);
+  const { exportHash, doc } = await buildEcmrPdfWithStableHash(order);
   const dataUri = doc.output('datauristring');
   const base64 = dataUri.includes(',') ? dataUri.split(',')[1]! : '';
   return { exportHash, base64 };
 }
 
 export async function downloadEcmrPdf(order: EcmrOrder): Promise<void> {
-  const exportHash = await computeEcmrExportHash(order);
-  createEcmrPdf(order, exportHash).save(ecmrPdfFileName(order));
+  const { exportHash, doc } = await buildEcmrPdfWithStableHash(order);
+  doc.save(ecmrPdfFileName(order));
   if (order.id) {
     const { error } = await supabase.rpc('set_ecmr_export_hash', { p_ecmr_id: order.id, p_export_hash: exportHash });
     if (error) {

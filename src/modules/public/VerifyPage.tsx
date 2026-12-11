@@ -1,5 +1,6 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type DragEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { normalizeExportHashHex, sha256HexFromPdfFile } from '../ecmr/ecmrDocumentHash';
 import { formatTimestamp } from '../ecmr/format';
 import { fetchPublicVerify, type PublicVerifyResult } from './publicEcmr';
 
@@ -8,21 +9,30 @@ type VerifyPageProps = {
   initialHash?: string;
 };
 
+function isValidExportHash(hex: string): boolean {
+  return /^[0-9a-f]{64}$/.test(hex);
+}
+
 export function VerifyPage({ initialRef = '', initialHash = '' }: VerifyPageProps) {
   const { t, lang } = useI18n();
   const [lookup, setLookup] = useState(initialRef);
   const [exportHash, setExportHash] = useState(initialHash);
   const [result, setResult] = useState<PublicVerifyResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dropBusy, setDropBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [dropError, setDropError] = useState(false);
+  const [droppedName, setDroppedName] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const runVerify = async (ref: string, hash: string) => {
-    if (ref.trim().length < 2 || hash.trim().length < 64) return;
+    const normalized = normalizeExportHashHex(hash);
+    if (ref.trim().length < 2 || !isValidExportHash(normalized)) return;
     setBusy(true);
     setError(false);
     setResult(null);
     try {
-      const data = await fetchPublicVerify(ref, hash);
+      const data = await fetchPublicVerify(ref, normalized);
       setResult(data);
     } catch {
       setError(true);
@@ -32,15 +42,41 @@ export function VerifyPage({ initialRef = '', initialHash = '' }: VerifyPageProp
   };
 
   useEffect(() => {
-    if (initialRef.trim() && initialHash.trim().length >= 64) {
-      void runVerify(initialRef, initialHash);
+    const normalized = normalizeExportHashHex(initialHash);
+    if (initialRef.trim() && isValidExportHash(normalized)) {
+      void runVerify(initialRef, normalized);
     }
   }, [initialRef, initialHash]);
+
+  const ingestPdfFile = async (file: File | undefined) => {
+    if (!file) return;
+    setDropBusy(true);
+    setDropError(false);
+    try {
+      const hex = await sha256HexFromPdfFile(file);
+      setExportHash(hex);
+      setDroppedName(file.name);
+      if (lookup.trim().length >= 2) {
+        await runVerify(lookup, hex);
+      }
+    } catch {
+      setDropError(true);
+    } finally {
+      setDropBusy(false);
+    }
+  };
+
+  const onDrop = (event: DragEvent) => {
+    event.preventDefault();
+    const file = event.dataTransfer.files?.[0];
+    void ingestPdfFile(file);
+  };
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     const ref = lookup.trim();
-    const hash = exportHash.trim();
+    const hash = normalizeExportHashHex(exportHash);
+    if (!isValidExportHash(hash)) return;
     const params = new URLSearchParams({ ref, hash });
     if (lang) params.set('lang', lang);
     window.location.hash = `verify?${params.toString()}`;
@@ -60,10 +96,35 @@ export function VerifyPage({ initialRef = '', initialHash = '' }: VerifyPageProp
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm dark:border-slate-600 dark:bg-slate-900"
           />
         </label>
+
+        <div>
+          <span className="block text-sm font-medium text-slate-700 dark:text-slate-300">{t('public.verify.dropLabel')}</span>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            className="sr-only"
+            onChange={(e) => void ingestPdfFile(e.target.files?.[0])}
+          />
+          <button
+            type="button"
+            disabled={dropBusy}
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={onDrop}
+            className="mt-1 flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600 hover:border-ocean-400 hover:bg-ocean-50/50 dark:border-slate-600 dark:bg-slate-900/50 dark:text-slate-400 dark:hover:border-ocean-500"
+          >
+            {dropBusy ? t('public.verify.dropBusy') : t('public.verify.dropHint')}
+            {droppedName && !dropBusy && (
+              <span className="mt-2 font-mono text-xs text-slate-500 dark:text-slate-400">{droppedName}</span>
+            )}
+          </button>
+          {dropError && <p className="mt-1 text-sm text-red-600">{t('public.verify.dropError')}</p>}
+        </div>
+
         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
           {t('public.verify.hashLabel')}
           <textarea
-            required
             rows={3}
             value={exportHash}
             onChange={(e) => setExportHash(e.target.value)}
@@ -73,7 +134,7 @@ export function VerifyPage({ initialRef = '', initialHash = '' }: VerifyPageProp
         </label>
         <button
           type="submit"
-          disabled={busy}
+          disabled={busy || dropBusy || !isValidExportHash(normalizeExportHashHex(exportHash))}
           className="w-full rounded-lg bg-ocean-600 py-2.5 text-sm font-semibold text-white hover:bg-ocean-700 disabled:opacity-60"
         >
           {busy ? t('common.loading') : t('public.verify.submit')}
@@ -105,6 +166,9 @@ export function VerifyPage({ initialRef = '', initialHash = '' }: VerifyPageProp
           )}
           {result.found && !result.hasExportHash && (
             <p className="mt-2 text-sm">{t('public.verify.noHashOnFile')}</p>
+          )}
+          {result.found && result.hasExportHash && !result.valid && (
+            <p className="mt-2 text-sm">{t('public.verify.legacyHint')}</p>
           )}
         </div>
       )}

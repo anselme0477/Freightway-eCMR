@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { normalizeExportHashHex } from '../ecmr/ecmrDocumentHash';
 import { normalizeEcmrStatus } from '../ecmr/statusNormalize';
 
 export type PublicTrackResult = {
@@ -59,7 +60,7 @@ export async function fetchPublicTrack(lookup: string): Promise<PublicTrackResul
 export async function fetchPublicVerify(lookup: string, exportHash: string): Promise<PublicVerifyResult> {
   const { data, error } = await supabase.rpc('public_verify_ecmr', {
     p_lookup: lookup.trim(),
-    p_export_hash: exportHash.trim(),
+    p_export_hash: normalizeExportHashHex(exportHash),
   });
   if (error) throw error;
   if (typeof data !== 'object' || data === null) return { found: false, valid: false };

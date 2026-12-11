@@ -1,6 +1,23 @@
 import type { EcmrOrder } from './types';
 
-/** Stable fingerprint for PDF footer / verify (Milestone C). */
+export function normalizeExportHashHex(input: string): string {
+  return input.trim().toLowerCase().replace(/\s+/g, '');
+}
+
+/** SHA-256 of raw bytes (Milestone I — PDF file fingerprint). */
+export async function sha256HexFromBytes(bytes: ArrayBuffer): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function sha256HexFromPdfFile(file: File): Promise<string> {
+  if (file.type && file.type !== 'application/pdf') {
+    throw new Error('not_pdf');
+  }
+  return sha256HexFromBytes(await file.arrayBuffer());
+}
+
+/** Legacy JSON payload hash (pre Milestone I Phase 1). Re-export PDF to refresh fingerprint. */
 export async function computeEcmrExportHash(order: EcmrOrder): Promise<string> {
   const payload = JSON.stringify({
     id: order.id,
