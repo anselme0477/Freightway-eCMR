@@ -7,6 +7,7 @@ import { acceptJoinCode, tryAcceptOfficeInvite } from '../lib/teamRemote';
 import { clearPendingJoinCode, readPendingJoinCode } from '../lib/joinCodeStorage';
 import { supabase } from '../lib/supabase';
 import { useRouter } from '../lib/router';
+import { useLandingHeroActions } from '../lib/landingHeroContext';
 import { PublicMarketingLayout } from './PublicMarketingLayout';
 import { MarketingRoutePage } from '../modules/marketing/MarketingPages';
 
@@ -139,6 +140,7 @@ function PostAuthSetup() {
 
 function AuthPortalShell({ jump }: { jump: AuthJump | null }) {
   const { t } = useI18n();
+  const heroActions = useLandingHeroActions();
   const [portal, setPortal] = useState<AuthPortal | null>(() => jump?.portal ?? readPortal());
   const [formMode, setFormMode] = useState<Mode>(jump?.mode ?? 'signIn');
   const pendingCode = readPendingJoinCode();
@@ -158,10 +160,21 @@ function AuthPortalShell({ jump }: { jump: AuthJump | null }) {
   }, [jump]);
 
   if (!portal) {
+    if (heroActions && !jump) {
+      return (
+        <div className="space-y-3 py-2">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">{t('auth.portal.idleTitle')}</h1>
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">{t('auth.portal.idleHint')}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-500">{t('auth.portal.rolesAfterSignIn')}</p>
+        </div>
+      );
+    }
+
     return (
       <>
         <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{t('auth.portal.title')}</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('auth.portal.subtitle')}</p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-500">{t('auth.portal.rolesAfterSignIn')}</p>
         <div className="mt-6 grid gap-3">
           <button
             type="button"

@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import { LandingHeroActionsContext } from '../lib/landingHeroContext';
 import { Check, Truck } from 'lucide-react';
 import { Moon, Sun } from 'lucide-react';
 import { useI18n } from '../i18n/I18nProvider';
@@ -29,6 +30,7 @@ export function LandingShell({
   const [contactOpen, setContactOpen] = useState(false);
 
   return (
+    <LandingHeroActionsContext.Provider value={showHeroActions}>
     <div className="min-h-screen bg-[#f4f8fb] dark:bg-slate-950">
       <div
         className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-gradient-to-b from-ocean-100/80 to-transparent dark:from-ocean-950/40"
@@ -149,5 +151,6 @@ export function LandingShell({
       <SiteFooter className="relative z-10" onContactClick={() => setContactOpen(true)} />
       <ContactUsModal open={contactOpen} onClose={() => setContactOpen(false)} />
     </div>
+    </LandingHeroActionsContext.Provider>
   );
 }
