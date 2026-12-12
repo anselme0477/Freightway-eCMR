@@ -166,6 +166,7 @@ function PlanCard({
         ? `€${(monthly * (1 - ANNUAL_DISCOUNT)).toFixed(0)}/mo`
         : `€${monthly}/mo`);
 
+  const isCurrent = action === 'current';
   const isEnterprise = plan === 'enterprise';
   let cta: string | null = null;
   if (canManagePlan && action !== 'current') {
@@ -176,20 +177,26 @@ function PlanCard({
 
   return (
     <div
-      className={`flex flex-col rounded-xl border p-4 ${
-        action === 'current'
-          ? 'border-ocean-500 bg-ocean-50/80 dark:border-ocean-600 dark:bg-ocean-950/50'
-          : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+      className={`flex flex-col rounded-xl p-4 ${
+        isCurrent
+          ? 'border-2 border-ocean-500 bg-ocean-50 shadow-sm dark:border-ocean-400 dark:bg-slate-800 dark:shadow-none dark:ring-1 dark:ring-ocean-500/40'
+          : 'border border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-900'
       }`}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="font-semibold text-slate-900 dark:text-white">{title}</h3>
-        {action === 'current' && (
-          <span className="text-xs font-semibold uppercase text-ocean-700 dark:text-ocean-300">{t('billing.pricing.current')}</span>
+        <h3 className={`font-semibold ${isCurrent ? 'text-slate-900 dark:text-white' : 'text-slate-900 dark:text-slate-100'}`}>{title}</h3>
+        {isCurrent && (
+          <span className="shrink-0 rounded-md bg-ocean-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white dark:bg-ocean-500">
+            {t('billing.pricing.current')}
+          </span>
         )}
       </div>
-      <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">{display}</p>
-      <ul className="mt-3 flex-1 list-disc space-y-1 pl-4 text-xs text-slate-600 dark:text-slate-400">
+      <p className={`mt-2 text-2xl font-semibold ${isCurrent ? 'text-slate-900 dark:text-white' : 'text-slate-900 dark:text-white'}`}>{display}</p>
+      <ul
+        className={`mt-3 flex-1 list-disc space-y-1 pl-4 text-xs ${
+          isCurrent ? 'text-slate-700 dark:text-slate-200' : 'text-slate-600 dark:text-slate-400'
+        }`}
+      >
         {bullets.map((b) => (
           <li key={b}>{b}</li>
         ))}
