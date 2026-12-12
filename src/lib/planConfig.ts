@@ -15,6 +15,12 @@ export const PLAN_MONTHLY_EUR: Record<Plan, number> = {
 
 export const ANNUAL_DISCOUNT = 0.15;
 
+/** Active subscription pill — solid in dark mode (avoid translucent ocean wash-out). */
+export const ACTIVE_PLAN_BADGE_CLASS =
+  'inline-flex items-center rounded-full border-2 border-ocean-500 bg-ocean-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-ocean-900 dark:border-ocean-400 dark:bg-slate-800 dark:text-white';
+
+export const ACTIVE_PLAN_BADGE_BUTTON_CLASS = `${ACTIVE_PLAN_BADGE_CLASS} hover:bg-ocean-100 dark:hover:bg-slate-700`;
+
 export function planMonthlyPrice(plan: Plan, interval: BillingInterval): number {
   const base = PLAN_MONTHLY_EUR[plan];
   if (interval === 'annual') return Math.round(base * (1 - ANNUAL_DISCOUNT) * 100) / 100;

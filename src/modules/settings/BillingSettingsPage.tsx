@@ -11,6 +11,7 @@ import {
   type TenantBillingSettings,
   type TenantBillingUsage,
 } from '../billing/tenantBilling';
+import { ACTIVE_PLAN_BADGE_CLASS } from '../../lib/planConfig';
 
 export function BillingSettingsPage() {
   const { t } = useI18n();
@@ -71,9 +72,12 @@ export function BillingSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-slate-500 dark:text-slate-400">
-        {t('billing.settings.planActiveHint', { plan: t(`plan.${plan}` as 'plan.plus') })}
-      </p>
+      <div className="rounded-xl border-2 border-ocean-500 bg-ocean-50 p-3 dark:border-ocean-400 dark:bg-slate-800">
+        <span className={ACTIVE_PLAN_BADGE_CLASS}>{t(`plan.${plan}` as 'plan.plus')}</span>
+        <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+          {t('billing.settings.planActiveHint', { plan: t(`plan.${plan}` as 'plan.plus') })}
+        </p>
+      </div>
       <PlanPricingCards currentPlan={plan} canManagePlan={canSave} />
       <PlatformInvoicesPanel canDownload={canSave} />
       {usage && (

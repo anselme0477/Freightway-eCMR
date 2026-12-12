@@ -8,6 +8,7 @@ import { useSuperAdmin } from '../lib/useSuperAdmin';
 import { useRouter } from '../lib/router';
 import { BarChart3, LayoutDashboard, Lock, Settings, Shield, Smartphone, Truck } from 'lucide-react';
 import { useTheme } from '../lib/theme';
+import { ACTIVE_PLAN_BADGE_BUTTON_CLASS } from '../lib/planConfig';
 import { LANGUAGE_OPTIONS, type LangCode } from '../i18n/I18nProvider';
 import { Moon, Sun } from 'lucide-react';
 
@@ -120,7 +121,7 @@ export function AppHeader() {
             <button
               type="button"
               onClick={() => navigate('settings')}
-              className="rounded-full border border-ocean-200 bg-ocean-50/80 px-2.5 py-1 text-xs font-semibold uppercase text-ocean-800 hover:bg-ocean-100 dark:border-ocean-800 dark:bg-ocean-950/50 dark:text-ocean-200 md:inline-flex"
+              className={`${ACTIVE_PLAN_BADGE_BUTTON_CLASS} md:inline-flex`}
             >
               {t(`plan.${plan}` as TranslationKey)}
             </button>
