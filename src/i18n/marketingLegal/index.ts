@@ -21,22 +21,33 @@ import termsPt from './terms/pt';
 import termsRo from './terms/ro';
 import termsRu from './terms/ru';
 import termsTr from './terms/tr';
+import customerBg from './customer/bg';
+import customerDe from './customer/de';
+import customerEs from './customer/es';
+import customerFr from './customer/fr';
+import customerIt from './customer/it';
+import customerNl from './customer/nl';
+import customerPl from './customer/pl';
+import customerPt from './customer/pt';
+import customerRo from './customer/ro';
+import customerRu from './customer/ru';
+import customerTr from './customer/tr';
 
-function merge(a: Partial<Dict>, b: Partial<Dict>): Partial<Dict> {
-  return { ...a, ...b };
+function merge(...parts: Partial<Dict>[]): Partial<Dict> {
+  return Object.assign({}, ...parts);
 }
 
-/** Native FAQ, privacy and terms copy merged when user selects a language (en uses locale file). */
+/** Native FAQ, privacy, terms, contact modal and nav/footer copy (en uses locale file). */
 export const MARKETING_LEGAL_TRANSLATIONS: Partial<Record<string, Partial<Dict>>> = {
-  bg: merge(bg, termsBg),
-  de: merge(de, termsDe),
-  es: merge(es, termsEs),
-  fr: merge(fr, termsFr),
-  it: merge(it, termsIt),
-  nl: merge(nl, termsNl),
-  pl: merge(pl, termsPl),
-  pt: merge(pt, termsPt),
-  ro: merge(ro, termsRo),
-  ru: merge(ru, termsRu),
-  tr: merge(tr, termsTr),
+  bg: merge(bg, termsBg, customerBg),
+  de: merge(de, termsDe, customerDe),
+  es: merge(es, termsEs, customerEs),
+  fr: merge(fr, termsFr, customerFr),
+  it: merge(it, termsIt, customerIt),
+  nl: merge(nl, termsNl, customerNl),
+  pl: merge(pl, termsPl, customerPl),
+  pt: merge(pt, termsPt, customerPt),
+  ro: merge(ro, termsRo, customerRo),
+  ru: merge(ru, termsRu, customerRu),
+  tr: merge(tr, termsTr, customerTr),
 };
