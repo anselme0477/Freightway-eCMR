@@ -43,6 +43,11 @@ export function FaqPage() {
       <FaqItem qKey="faq.q3" aKey="faq.a3" />
       <FaqItem qKey="faq.q4" aKey="faq.a4" />
       <FaqItem qKey="faq.q5" aKey="faq.a5" />
+      <FaqItem qKey="faq.q6" aKey="faq.a6" />
+      <FaqItem qKey="faq.q7" aKey="faq.a7" />
+      <FaqItem qKey="faq.q8" aKey="faq.a8" />
+      <FaqItem qKey="faq.q9" aKey="faq.a9" />
+      <FaqItem qKey="faq.q10" aKey="faq.a10" />
     </MarketingArticle>
   );
 }

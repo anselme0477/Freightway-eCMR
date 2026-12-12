@@ -59,9 +59,25 @@ export const en = {
     'Track shows limited shipment status for a reference or verification code. Verify checks that a downloaded PDF still matches the fingerprint stored when you exported it.',
   'faq.q4': 'Where is my data stored?',
   'faq.a4':
-    'Operational data lives in your FreightWay workspace (hosted PostgreSQL). Photo archive mode can use GDPR staging with a time limit, your own webhook, or legacy public storage — see Settings → Archive.',
+    'Operational data lives in your FreightWay workspace (hosted PostgreSQL). Driver photos use private GDPR staging (time-limited) on all plans; Pro and Enterprise can send exports to your HTTPS webhook. PDFs are generated on your devices — we store fingerprints, not your PDF files. See Settings → Archive.',
   'faq.q5': 'How do I upgrade or cancel?',
-  'faq.a5': 'Plans and billing are managed under Settings → Billing. For account help email admin@freightway.eu.',
+  'faq.a5':
+    'Plans and billing are under Settings → Billing. For account, privacy, or technical help, email admin@freightway.eu.',
+  'faq.q6': 'Do you store all my CMRs and photos for years?',
+  'faq.a6':
+    'No. FreightWay is built for day-to-day operations and integrity checks, not to be your only 7–10 year legal archive. Download and back up PDFs, use webhook or local archive on Pro+, and meet retention rules that apply to your business. We may keep consignment metadata and SHA-256 fingerprints longer as described in our terms.',
+  'faq.q7': 'What kind of electronic signatures do you use?',
+  'faq.a7':
+    'Drivers and parties sign in the app with captured signatures stored on the consignment. That is evidence of intent on the platform; it is not automatically a qualified eIDAS electronic signature unless your organisation adds a qualified trust service.',
+  'faq.q8': 'Can drivers work with poor connectivity?',
+  'faq.a8':
+    'The driver module supports offline-style workflows: submissions can be queued and synced when connectivity returns (Plus and above, included in trial). Drivers should still export or share PDFs and keep valid documentation for roadside checks.',
+  'faq.q9': 'What do the subscription plans change?',
+  'faq.a9':
+    'All plans include the dispatcher dashboard and trips. Plus unlocks the driver portal, damage photos, offline sync, and ESG. Pro adds webhook archive, Google Calendar, UBL email export, and related Pro features. Enterprise adds whistleblower, Peppol settings, PDF order import, and custom PDF branding. Limits and prices are shown under Settings → Billing.',
+  'faq.q10': 'How do I get started as a dispatcher?',
+  'faq.a10':
+    'Sign in, open the dashboard, and create or assign a consignment. Share the driver join code from Team settings so drivers can sign on mobile. After pickup and delivery, collect signatures, export the PDF, and use track or verify links when you need to share status or prove the file was not altered.',
   'legal.privacy.title': 'Privacy notice',
   'legal.privacy.updated': 'Last updated: December 2025. This notice is a product draft — have your counsel review before relying on it legally.',
   'legal.privacy.s1.title': 'Who we are',

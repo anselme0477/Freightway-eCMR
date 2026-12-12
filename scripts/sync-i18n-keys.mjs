@@ -23,8 +23,11 @@ for (const file of fs.readdirSync(localesDir)) {
       enObj[k].includes('\n')
         ? `  '${k}':\n    '${val}',`
         : `  '${k}': '${val}',`;
-    text = text.replace(/\n\};\n\nexport default/, `\n${entry}\n};\n\nexport default`);
-    added++;
+    const next = text.replace(/\n\};\r?\n\r?\nexport default/, `\n${entry}\n};\n\nexport default`);
+    if (next !== text) {
+      text = next;
+      added++;
+    }
   }
   fs.writeFileSync(fp, text);
   console.log(file, 'added', added);

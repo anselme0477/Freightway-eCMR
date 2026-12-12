@@ -879,6 +879,16 @@ const pl: Dict = {
   'legal.terms.s5.body':
     'We process personal data (for example driver and contact details, signatures, and location audit events) under the EU GDPR and the Belgian Data Protection Act of 30 July 2018. See #privacy. We do not sell your data. Disclosure may occur to your designated partners via the product, to subprocessors that host the service, or to competent authorities when lawfully required (for example Belgian police, customs, or mobility inspection).\n\nGoverning law: Belgian law. Disputes shall be submitted to the exclusive jurisdiction of the competent Enterprise Court (Ondernemingsrechtbank / Tribunal de l’entreprise) of [your judicial district, e.g. Antwerp or Turnhout], unless mandatory consumer rules provide otherwise.\n\nThe service is provided with reasonable skill and care. Except where liability cannot be limited by law, our aggregate liability is limited to fees paid for the service in the twelve months before the claim.',
   'contact.dragHint': 'Drag to move',
+  'faq.q6': 'Do you store all my CMRs and photos for years?',
+  'faq.a6': 'No. FreightWay is built for day-to-day operations and integrity checks, not to be your only 7–10 year legal archive. Download and back up PDFs, use webhook or local archive on Pro+, and meet retention rules that apply to your business. We may keep consignment metadata and SHA-256 fingerprints longer as described in our terms.',
+  'faq.q7': 'What kind of electronic signatures do you use?',
+  'faq.a7': 'Drivers and parties sign in the app with captured signatures stored on the consignment. That is evidence of intent on the platform; it is not automatically a qualified eIDAS electronic signature unless your organisation adds a qualified trust service.',
+  'faq.q8': 'Can drivers work with poor connectivity?',
+  'faq.a8': 'The driver module supports offline-style workflows: submissions can be queued and synced when connectivity returns (Plus and above, included in trial). Drivers should still export or share PDFs and keep valid documentation for roadside checks.',
+  'faq.q9': 'What do the subscription plans change?',
+  'faq.a9': 'All plans include the dispatcher dashboard and trips. Plus unlocks the driver portal, damage photos, offline sync, and ESG. Pro adds webhook archive, Google Calendar, UBL email export, and related Pro features. Enterprise adds whistleblower, Peppol settings, PDF order import, and custom PDF branding. Limits and prices are shown under Settings → Billing.',
+  'faq.q10': 'How do I get started as a dispatcher?',
+  'faq.a10': 'Sign in, open the dashboard, and create or assign a consignment. Share the driver join code from Team settings so drivers can sign on mobile. After pickup and delivery, collect signatures, export the PDF, and use track or verify links when you need to share status or prove the file was not altered.',
 };
 
 export default pl;
