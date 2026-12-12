@@ -1,5 +1,21 @@
 import type { TranslationKey } from '../locales/en';
 
+export const TERMS_KEYS = [
+  'legal.terms.title',
+  'legal.terms.updated',
+  'legal.terms.provider',
+  'legal.terms.s1.title',
+  'legal.terms.s1.body',
+  'legal.terms.s2.title',
+  'legal.terms.s2.body',
+  'legal.terms.s3.title',
+  'legal.terms.s3.body',
+  'legal.terms.s4.title',
+  'legal.terms.s4.body',
+  'legal.terms.s5.title',
+  'legal.terms.s5.body',
+] as const satisfies readonly TranslationKey[];
+
 /** FAQ + privacy notice strings shown on public marketing pages */
 export const MARKETING_LEGAL_KEYS = [
   'faq.title',
@@ -34,3 +50,4 @@ export const MARKETING_LEGAL_KEYS = [
 ] as const satisfies readonly TranslationKey[];
 
 export type MarketingLegalKey = (typeof MARKETING_LEGAL_KEYS)[number];
+export type TermsLegalKey = (typeof TERMS_KEYS)[number];
