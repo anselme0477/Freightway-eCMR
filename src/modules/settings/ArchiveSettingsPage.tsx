@@ -44,9 +44,9 @@ export function ArchiveSettingsPage() {
     });
   }, [advancedArchiveAllowed]);
 
-  if (role !== 'owner') {
+  if (role !== 'admin') {
     return (
-      <p className="text-sm text-slate-600 dark:text-slate-400">{t('archive.settings.ownerOnly')}</p>
+      <p className="text-sm text-slate-600 dark:text-slate-400">{t('archive.settings.adminOnly')}</p>
     );
   }
 

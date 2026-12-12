@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { listTenantMembers } from '../../lib/teamRemote';
 import { Check, Download, ShieldCheck, X } from 'lucide-react';
 import { useI18n, type TranslationKey } from '../../i18n/I18nProvider';
 import { formatTimestamp } from '../ecmr/format';
@@ -70,8 +71,22 @@ export function EcmrDetailDrawer({
   const [extendRoadside, setExtendRoadside] = useState(false);
   const [sealBusy, setSealBusy] = useState(false);
   const [downloadBusy, setDownloadBusy] = useState(false);
+  const [creatorEmail, setCreatorEmail] = useState<string | null>(null);
   const documentUrl = order.documentUrls[0] ?? null;
   const remote = isRemoteEcmrId(order.id);
+
+  useEffect(() => {
+    if (!remote || !order.createdByUserId) {
+      setCreatorEmail(null);
+      return;
+    }
+    void listTenantMembers()
+      .then((members) => {
+        const hit = members.find((m) => m.userId === order.createdByUserId);
+        setCreatorEmail(hit?.email ?? null);
+      })
+      .catch(() => setCreatorEmail(null));
+  }, [order.createdByUserId, remote]);
   const readyToSeal = isReadyToSeal(order);
   const roadsideActive = isRoadsideWindowActive(order);
 
@@ -161,6 +176,11 @@ export function EcmrDetailDrawer({
           <div className="min-w-0">
             <p className={sectionTitleClass}>{t('dash.drawer.title')}</p>
             <p className="truncate font-mono text-base font-semibold text-slate-900 dark:text-white">{order.referenceNumber}</p>
+            {remote && order.createdByUserId && (
+              <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                {t('dash.drawer.createdBy')}: {creatorEmail ?? t('dash.drawer.createdByUnknown')}
+              </p>
+            )}
           </div>
           <button
             type="button"

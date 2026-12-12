@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { canUseDispatch } from '../../lib/appRoles';
 import { useTenant } from '../../lib/useTenant';
 import { createEcmrOrder } from '../ecmr/createOrder';
 import {
@@ -52,7 +53,7 @@ export function CreateCmrModal({ editOrder, onClose, onSaved }: CreateCmrModalPr
     carrier: [],
   });
 
-  const canEdit = role === 'owner' || role === 'dispatcher';
+  const canEdit = canUseDispatch(role);
   const isEdit = editOrder !== null;
 
   useEffect(() => {

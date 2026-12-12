@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
+import { canUseAdminDashboard } from '../../lib/appRoles';
+import { useTenant } from '../../lib/useTenant';
 import { ArchiveSettingsPage } from './ArchiveSettingsPage';
 import { BillingSettingsPage } from './BillingSettingsPage';
 import { IntegrationsSettingsPage } from './IntegrationsSettingsPage';
@@ -9,19 +11,35 @@ type SettingsTab = 'archive' | 'billing' | 'integrations' | 'team';
 
 export function SettingsPage() {
   const { t } = useI18n();
-  const [tab, setTab] = useState<SettingsTab>('archive');
+  const { role } = useTenant();
+  const isAdmin = canUseAdminDashboard(role);
+  const [tab, setTab] = useState<SettingsTab>(isAdmin ? 'archive' : 'team');
+
+  useEffect(() => {
+    if (!isAdmin && tab !== 'team') {
+      setTab('team');
+    }
+  }, [isAdmin, tab]);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <nav className="flex gap-2 border-b border-slate-200 dark:border-slate-800">
-        <TabButton active={tab === 'archive'} onClick={() => setTab('archive')} label={t('archive.settings.nav')} />
-        <TabButton active={tab === 'billing'} onClick={() => setTab('billing')} label={t('billing.settings.nav')} />
-        <TabButton active={tab === 'integrations'} onClick={() => setTab('integrations')} label={t('integrations.settings.nav')} />
+      <nav className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800">
+        {isAdmin && (
+          <>
+            <TabButton active={tab === 'archive'} onClick={() => setTab('archive')} label={t('archive.settings.nav')} />
+            <TabButton active={tab === 'billing'} onClick={() => setTab('billing')} label={t('billing.settings.nav')} />
+            <TabButton
+              active={tab === 'integrations'}
+              onClick={() => setTab('integrations')}
+              label={t('integrations.settings.nav')}
+            />
+          </>
+        )}
         <TabButton active={tab === 'team'} onClick={() => setTab('team')} label={t('team.settings.nav')} />
       </nav>
-      {tab === 'archive' && <ArchiveSettingsPage />}
-      {tab === 'billing' && <BillingSettingsPage />}
-      {tab === 'integrations' && <IntegrationsSettingsPage />}
+      {isAdmin && tab === 'archive' && <ArchiveSettingsPage />}
+      {isAdmin && tab === 'billing' && <BillingSettingsPage />}
+      {isAdmin && tab === 'integrations' && <IntegrationsSettingsPage />}
       {tab === 'team' && <TeamSettingsPage />}
     </div>
   );

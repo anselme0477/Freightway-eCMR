@@ -2,7 +2,15 @@ import { supabase } from '../../lib/supabase';
 import { getAuditDeviceId, getAuditUserAgent } from './auditDevice';
 import type { SignatureRole } from './types';
 
-export type AuditEvent = 'submission' | 'arrived_loading' | 'arrived_unloading' | 'signature';
+export type AuditEvent =
+  | 'submission'
+  | 'arrived_loading'
+  | 'arrived_unloading'
+  | 'signature'
+  | 'sealed'
+  | 'created'
+  | 'assigned'
+  | 'status_changed';
 
 export type EcmrAuditInput = {
   tenantId: string;

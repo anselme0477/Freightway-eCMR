@@ -1,16 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { parseDriverCsv } from '../../lib/parseDriverCsv';
+import { canManageDriverRoster, canUseAdminDashboard } from '../../lib/appRoles';
+import type { AppRole } from '../../lib/useTenant';
 import {
   addDriverInvite,
+  addOfficeInvite,
   adminResetDriverPin,
   cancelDriverInvite,
+  cancelOfficeInvite,
   importDriverInvites,
   listDriverInvites,
+  listOfficeInvites,
   listTenantMembers,
   revokeTenantMember,
   rotateDriverJoinCode,
+  setMemberRole,
   type DriverInviteRow,
+  type OfficeInviteRow,
   type TenantMemberRow,
 } from '../../lib/teamRemote';
 import { useTenant } from '../../lib/useTenant';
@@ -28,9 +35,11 @@ function formatRpcError(rpc: string, cause: unknown): string {
 export function TeamSettingsPage() {
   const { t } = useI18n();
   const { role } = useTenant();
-  const canManage = role === 'owner' || role === 'dispatcher';
+  const canManage = canManageDriverRoster(role);
+  const isAdmin = canUseAdminDashboard(role);
   const [members, setMembers] = useState<TenantMemberRow[]>([]);
   const [invites, setInvites] = useState<DriverInviteRow[]>([]);
+  const [officeInvites, setOfficeInvites] = useState<OfficeInviteRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [joinCode, setJoinCode] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -41,6 +50,9 @@ export function TeamSettingsPage() {
   const [csvText, setCsvText] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<RosterFilter>('all');
+  const [officeEmail, setOfficeEmail] = useState('');
+  const [officeRole, setOfficeRole] = useState<'dispatch' | 'admin'>('dispatch');
+  const [roleDraft, setRoleDraft] = useState<Record<string, AppRole>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -59,13 +71,23 @@ export function TeamSettingsPage() {
         errors.push(formatRpcError('list_driver_invites', cause));
         setInvites([]);
       }
+      if (isAdmin) {
+        try {
+          setOfficeInvites(await listOfficeInvites());
+        } catch (cause) {
+          errors.push(formatRpcError('list_office_invites', cause));
+          setOfficeInvites([]);
+        }
+      } else {
+        setOfficeInvites([]);
+      }
       if (errors.length > 0) {
         setError(errors.join(' · '));
       }
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (canManage) void load();
@@ -187,12 +209,109 @@ export function TeamSettingsPage() {
     }
   };
 
+  const handleAddOfficeInvite = async () => {
+    setError(null);
+    setMessage(null);
+    try {
+      await addOfficeInvite(officeEmail, officeRole);
+      setOfficeEmail('');
+      setMessage(t('team.office.invited'));
+      await load();
+    } catch (err) {
+      const detail =
+        err && typeof err === 'object' && 'message' in err && typeof err.message === 'string' ? err.message : '';
+      setError(detail || t('common.error'));
+    }
+  };
+
+  const handleCancelOfficeInvite = async (inviteId: string) => {
+    setError(null);
+    try {
+      await cancelOfficeInvite(inviteId);
+      await load();
+    } catch {
+      setError(t('common.error'));
+    }
+  };
+
+  const handleSaveMemberRole = async (userId: string) => {
+    const next = roleDraft[userId];
+    if (!next) return;
+    setError(null);
+    try {
+      await setMemberRole(userId, next);
+      setMessage(t('team.office.roleSaved'));
+      await load();
+    } catch {
+      setError(t('common.error'));
+    }
+  };
+
   if (!canManage) {
-    return <p className="text-sm text-slate-600 dark:text-slate-400">{t('team.ownerOnly')}</p>;
+    return <p className="text-sm text-slate-600 dark:text-slate-400">{t('team.adminOnly')}</p>;
   }
+
+  const pendingOffice = officeInvites.filter((row) => row.status === 'pending');
 
   return (
     <div className="space-y-8">
+      {isAdmin && (
+        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('team.office.title')}</h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t('team.office.subtitle')}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <input
+              type="email"
+              value={officeEmail}
+              onChange={(e) => setOfficeEmail(e.target.value)}
+              placeholder={t('team.office.email')}
+              className="min-w-[12rem] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-950"
+            />
+            <select
+              value={officeRole}
+              onChange={(e) => setOfficeRole(e.target.value as 'dispatch' | 'admin')}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-950"
+              aria-label={t('team.office.role')}
+            >
+              <option value="dispatch">{t('team.office.roleDispatch')}</option>
+              <option value="admin">{t('team.office.roleAdmin')}</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => void handleAddOfficeInvite()}
+              className="rounded-lg bg-ocean-600 px-4 py-2 text-sm font-semibold text-white hover:bg-ocean-700"
+            >
+              {t('team.office.invite')}
+            </button>
+          </div>
+          {pendingOffice.length === 0 ? (
+            <p className="text-sm text-slate-500">{t('team.office.empty')}</p>
+          ) : (
+            <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+              {pendingOffice.map((row) => (
+                <li key={row.inviteId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <div>
+                    <p className="font-medium text-slate-900 dark:text-white">{row.email}</p>
+                    <p className="text-xs text-slate-500">
+                      {row.role === 'admin' ? t('team.role.admin') : t('team.role.dispatch')} · {t('team.status.invited')}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleCancelOfficeInvite(row.inviteId)}
+                    className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold dark:border-slate-600"
+                  >
+                    {t('team.cancelInvite')}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('team.join.title')}</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">{t('team.join.subtitle')}</p>
@@ -333,10 +452,10 @@ export function TeamSettingsPage() {
                 <div>
                   <p className="font-medium text-slate-900 dark:text-white">{member.email}</p>
                   <p className="text-xs text-slate-500">
-                    {member.role === 'owner'
-                      ? t('team.role.owner')
-                      : member.role === 'dispatcher'
-                        ? t('team.role.dispatcher')
+                    {member.role === 'admin'
+                      ? t('team.role.admin')
+                      : member.role === 'dispatch'
+                        ? t('team.role.dispatch')
                         : t('team.role.driver')}{' '}
                     · {member.status === 'active' ? t('team.status.active') : t('team.status.revoked')}
                   </p>
@@ -349,6 +468,35 @@ export function TeamSettingsPage() {
                       className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold dark:border-slate-600"
                     >
                       {t('team.resetPin')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleRevoke(member.userId)}
+                      className="rounded-md border border-danger-300 px-3 py-1.5 text-xs font-semibold text-danger-700 dark:border-danger-700 dark:text-danger-300"
+                    >
+                      {t('team.revoke')}
+                    </button>
+                  </div>
+                )}
+                {member.status === 'active' && member.role !== 'driver' && isAdmin && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={roleDraft[member.userId] ?? member.role}
+                      onChange={(e) =>
+                        setRoleDraft((prev) => ({ ...prev, [member.userId]: e.target.value as AppRole }))
+                      }
+                      className="rounded-md border border-slate-300 px-2 py-1.5 text-xs dark:border-slate-600 dark:bg-slate-950"
+                      aria-label={t('team.office.promote')}
+                    >
+                      <option value="admin">{t('team.role.admin')}</option>
+                      <option value="dispatch">{t('team.role.dispatch')}</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveMemberRole(member.userId)}
+                      className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold dark:border-slate-600"
+                    >
+                      {t('team.office.saveRole')}
                     </button>
                     <button
                       type="button"

@@ -4,7 +4,7 @@ import { supabase } from './supabase';
 import { normalizePlan, type Plan } from './planConfig';
 
 export type { Plan };
-export type AppRole = 'owner' | 'dispatcher' | 'driver';
+export type AppRole = 'admin' | 'dispatch' | 'driver';
 
 export type Tenant = {
   id: string;

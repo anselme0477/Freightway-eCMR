@@ -3,7 +3,7 @@ import { LandingShell } from './LandingShell';
 import { useAuth } from '../lib/AuthProvider';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatJoinCodeError, formatSignInError } from '../lib/authErrors';
-import { acceptJoinCode } from '../lib/teamRemote';
+import { acceptJoinCode, tryAcceptOfficeInvite } from '../lib/teamRemote';
 import { clearPendingJoinCode, readPendingJoinCode } from '../lib/joinCodeStorage';
 import { supabase } from '../lib/supabase';
 import { useRouter } from '../lib/router';
@@ -96,6 +96,7 @@ function TenantOnboardingGate({ children }: { children: React.ReactNode }) {
         }
         return;
       }
+      await tryAcceptOfficeInvite().catch(() => undefined);
       const { data, error } = await supabase.rpc('user_has_active_membership');
       if (active) {
         setHasMembership(!error && data === true);

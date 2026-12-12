@@ -1,6 +1,15 @@
 import { supabase } from './supabase';
 import type { AppRole } from './useTenant';
 
+export type OfficeInviteRow = {
+  inviteId: string;
+  email: string;
+  role: 'dispatch' | 'admin';
+  status: 'pending' | 'accepted' | 'canceled';
+  createdAt: string;
+  acceptedAt: string | null;
+};
+
 export type TenantMemberRow = {
   userId: string;
   email: string;
@@ -85,6 +94,62 @@ export async function importDriverInvites(rows: { email: string; display_name: s
 
 export async function cancelDriverInvite(inviteId: string): Promise<void> {
   const { error } = await supabase.rpc('admin_cancel_driver_invite', { p_invite_id: inviteId });
+  if (error) throw error;
+}
+
+export async function tryAcceptOfficeInvite(): Promise<string | null> {
+  const { data, error } = await supabase.rpc('try_accept_office_invite');
+  if (error) throw error;
+  return typeof data === 'string' ? data : null;
+}
+
+export async function addOfficeInvite(email: string, role: 'dispatch' | 'admin'): Promise<void> {
+  const { error } = await supabase.rpc('admin_add_office_invite', {
+    p_email: email.trim(),
+    p_role: role,
+  });
+  if (error) throw error;
+}
+
+export async function cancelOfficeInvite(inviteId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_cancel_office_invite', { p_invite_id: inviteId });
+  if (error) throw error;
+}
+
+export async function listOfficeInvites(): Promise<OfficeInviteRow[]> {
+  const { data, error } = await supabase.rpc('list_office_invites');
+  if (error) throw error;
+  const rows = Array.isArray(data) ? data : [];
+  return rows
+    .map((row) => {
+      if (typeof row !== 'object' || row === null) return null;
+      const entry = row as Record<string, unknown>;
+      if (
+        typeof entry.invite_id !== 'string' ||
+        typeof entry.email !== 'string' ||
+        typeof entry.role !== 'string' ||
+        typeof entry.status !== 'string'
+      ) {
+        return null;
+      }
+      const inviteRole = entry.role === 'admin' ? 'admin' : 'dispatch';
+      return {
+        inviteId: entry.invite_id,
+        email: entry.email,
+        role: inviteRole,
+        status: entry.status as OfficeInviteRow['status'],
+        createdAt: typeof entry.created_at === 'string' ? entry.created_at : '',
+        acceptedAt: typeof entry.accepted_at === 'string' ? entry.accepted_at : null,
+      };
+    })
+    .filter((row): row is OfficeInviteRow => row !== null);
+}
+
+export async function setMemberRole(userId: string, role: AppRole): Promise<void> {
+  const { error } = await supabase.rpc('admin_set_member_role', {
+    p_user_id: userId,
+    p_role: role,
+  });
   if (error) throw error;
 }
 

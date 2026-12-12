@@ -7,11 +7,17 @@ type EcmrAuditTrailProps = {
   referenceNumber: string;
 };
 
-const EVENT_KEY: Record<AuditEvent, 'cmr.audit.submission' | 'cmr.audit.arrivedLoading' | 'cmr.audit.arrivedUnloading' | 'cmr.audit.signature'> = {
+const EVENT_KEY: Partial<
+  Record<AuditEvent, 'cmr.audit.submission' | 'cmr.audit.arrivedLoading' | 'cmr.audit.arrivedUnloading' | 'cmr.audit.signature' | 'cmr.audit.created' | 'cmr.audit.sealed' | 'cmr.audit.assigned' | 'cmr.audit.statusChanged'>
+> = {
   submission: 'cmr.audit.submission',
   arrived_loading: 'cmr.audit.arrivedLoading',
   arrived_unloading: 'cmr.audit.arrivedUnloading',
   signature: 'cmr.audit.signature',
+  created: 'cmr.audit.created',
+  sealed: 'cmr.audit.sealed',
+  assigned: 'cmr.audit.assigned',
+  status_changed: 'cmr.audit.statusChanged',
 };
 
 export function EcmrAuditTrail({ referenceNumber }: EcmrAuditTrailProps) {
@@ -51,7 +57,9 @@ export function EcmrAuditTrail({ referenceNumber }: EcmrAuditTrailProps) {
     <ul className="space-y-3 text-sm">
       {rows.map((row) => (
         <li key={row.id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
-          <p className="font-semibold text-slate-900 dark:text-white">{t(EVENT_KEY[row.event])}</p>
+          <p className="font-semibold text-slate-900 dark:text-white">
+            {EVENT_KEY[row.event] ? t(EVENT_KEY[row.event]!) : row.event}
+          </p>
           <p className="text-slate-600 dark:text-slate-400">{formatTimestamp(row.capturedAt)}</p>
           {row.latitude !== null && row.longitude !== null && (
             <p className="font-mono text-xs text-slate-500">

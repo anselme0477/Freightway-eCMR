@@ -42,6 +42,7 @@ function seedOrder(
     sealExportHash: null,
     verificationCode: null,
     exportHashAt: null,
+    createdByUserId: null,
   };
 }
 

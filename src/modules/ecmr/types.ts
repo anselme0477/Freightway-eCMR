@@ -79,6 +79,8 @@ export type EcmrOrder = {
   verificationCode: string | null;
   /** Set when a PDF export hash was stored on the server (remote e-CMRs). */
   exportHashAt: string | null;
+  /** Office user who created this CMR (remote rows). */
+  createdByUserId: string | null;
 };
 
 export type NewEcmrInput = {
@@ -113,6 +115,7 @@ export function normalizeOrder(order: EcmrOrder): EcmrOrder {
     sealExportHash: order.sealExportHash ?? null,
     verificationCode: order.verificationCode ?? null,
     exportHashAt: order.exportHashAt ?? null,
+    createdByUserId: order.createdByUserId ?? null,
   };
 }
 

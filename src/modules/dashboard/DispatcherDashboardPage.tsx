@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, QrCode, Radio } from 'lucide-react';
+import { canUseDispatch } from '../../lib/appRoles';
 import { useTenant } from '../../lib/useTenant';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useEcmrStore } from '../ecmr/EcmrStore';
@@ -24,7 +25,7 @@ export function DispatcherDashboardPage() {
   const { t } = useI18n();
   const { role } = useTenant();
   const { orders, changeStatus, ingestOrders, addOrder, replaceOrders } = useEcmrStore();
-  const canSeeFleet = role === 'owner' || role === 'dispatcher';
+  const canSeeFleet = canUseDispatch(role);
   const { status: syncStatus, retry, flashedIds } = useLiveEcmrs(canSeeFleet);
   const [saveError, setSaveError] = useState(false);
   const [filters, setFilters] = useState<EcmrFilters>(EMPTY_FILTERS);
@@ -32,7 +33,7 @@ export function DispatcherDashboardPage() {
   const [scannerOpen, setScannerOpen] = useState(false);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [editorOrder, setEditorOrder] = useState<EcmrOrder | 'new' | null>(null);
-  const canDispatch = role === 'owner' || role === 'dispatcher';
+  const canDispatch = canUseDispatch(role);
   const notifications = useOrderNotifications(orders);
 
   const visibleOrders = useMemo(() => filterOrders(orders, filters), [orders, filters]);

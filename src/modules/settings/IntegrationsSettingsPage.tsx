@@ -29,12 +29,12 @@ export function IntegrationsSettingsPage() {
     });
   }, []);
 
-  if (role !== 'owner' && role !== 'dispatcher') {
-    return <p className="text-sm text-slate-600">{t('integrations.settings.viewerOnly')}</p>;
+  if (role !== 'admin') {
+    return <p className="text-sm text-slate-600 dark:text-slate-400">{t('integrations.settings.adminOnly')}</p>;
   }
 
   const onSave = async () => {
-    if (role !== 'owner') return;
+    if (role !== 'admin') return;
     setSaving(true);
     setError(null);
     setMessage(null);
@@ -69,7 +69,7 @@ export function IntegrationsSettingsPage() {
           <input
             type="checkbox"
             checked={calendarEnabled}
-            disabled={!calendarAllowed || role !== 'owner'}
+            disabled={!calendarAllowed || role !== 'admin'}
             onChange={(e) => setCalendarEnabled(e.target.checked)}
           />
           {t('integrations.calendar.enable')}
@@ -83,7 +83,7 @@ export function IntegrationsSettingsPage() {
             min={15}
             max={480}
             value={defaultEventMinutes}
-            disabled={role !== 'owner'}
+            disabled={role !== 'admin'}
             onChange={(e) => setDefaultEventMinutes(Number(e.target.value))}
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
           />
@@ -92,13 +92,13 @@ export function IntegrationsSettingsPage() {
           <span className="font-medium text-slate-700 dark:text-slate-300">{t('integrations.calendar.timezone')}</span>
           <input
             value={timezone}
-            disabled={role !== 'owner'}
+            disabled={role !== 'admin'}
             onChange={(e) => setTimezone(e.target.value)}
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
           />
         </label>
 
-        {role === 'owner' && (
+        {role === 'admin' && (
           <button
             type="button"
             disabled={saving}

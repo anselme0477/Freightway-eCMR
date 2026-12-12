@@ -59,7 +59,7 @@ async function resolveTenantId(
         .from('tenant_memberships')
         .select('tenant_id')
         .eq('user_id', user.id)
-        .eq('role', 'owner')
+        .eq('role', 'admin')
         .maybeSingle();
       if (membership?.tenant_id) return membership.tenant_id;
     }

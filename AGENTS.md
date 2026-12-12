@@ -90,6 +90,8 @@ supabase/migrations/      # Schema: tenants, trips, ecmrs, whistleblower, audit,
 
 Plans: `trial` | `start` | `plus` | `pro` | `enterprise` — from `tenants.plan` via `TenantProvider` + `normalizePlan()`. Gates in `src/lib/planFeatures.ts`. See `docs/PLATFORM_BILLING.md`. Owner `set_plan` is disabled (super admin / billing webhooks).
 
+**Tenant roles (company, not platform):** `admin` | `dispatch` | `driver` — company assigns admins in Settings → Team; admins get billing/archive/integrations; dispatch gets dashboard + driver roster; landing stays Driver vs Office only.
+
 **Note:** Demo tenant id is fixed in `useTenant.tsx` (`TENANT_ID`). Multi-tenant auth may need product work later.
 
 ## Supabase

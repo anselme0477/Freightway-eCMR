@@ -4,6 +4,7 @@ import { useAuth } from '../lib/AuthProvider';
 import { useI18n, LANGUAGE_OPTIONS, type LangCode, type TranslationKey } from '../i18n/I18nProvider';
 import { useRouter, type Route } from '../lib/router';
 import { useTheme } from '../lib/theme';
+import { canManageDriverRoster } from '../lib/appRoles';
 import { isModuleAllowed, useTenant } from '../lib/useTenant';
 import { useSuperAdmin } from '../lib/useSuperAdmin';
 
@@ -132,7 +133,7 @@ export function MobileTabBar() {
                   />
                 </>
               )}
-              {(role === 'owner' || role === 'dispatcher') && (
+              {canManageDriverRoster(role) && (
                 <MoreRow label={t('settings.nav')} onClick={() => go('settings')} />
               )}
               {isSuperAdmin && <MoreRow label={t('superadmin.nav')} onClick={() => go('super-admin')} />}

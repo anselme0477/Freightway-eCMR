@@ -1,0 +1,3 @@
+-- Supabase SQL Editor: paste and run the FULL contents of
+-- supabase/migrations/20261212140000_tenant_roles_admin_dispatch.sql
+-- (too large to duplicate here; open that file in the repo and paste into the editor.)

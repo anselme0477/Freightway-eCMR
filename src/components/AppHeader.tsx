@@ -3,6 +3,7 @@ import { ContactUsModal } from './ContactUsModal';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../lib/AuthProvider';
 import { useI18n, type TranslationKey } from '../i18n/I18nProvider';
+import { canManageDriverRoster, canUseAdminDashboard } from '../lib/appRoles';
 import { useTenant, isModuleAllowed } from '../lib/useTenant';
 import { useSuperAdmin } from '../lib/useSuperAdmin';
 import { useRouter } from '../lib/router';
@@ -30,7 +31,7 @@ export function AppHeader() {
   const { tenant, role } = useTenant();
 
   const roleLabelKey: TranslationKey | null =
-    role === 'owner' ? 'auth.role.owner' : role === 'dispatcher' ? 'auth.role.dispatcher' : role === 'driver' ? 'auth.role.driver' : null;
+    role === 'admin' ? 'auth.role.admin' : role === 'dispatch' ? 'auth.role.dispatch' : role === 'driver' ? 'auth.role.driver' : null;
   const { isSuperAdmin } = useSuperAdmin();
   const [contactOpen, setContactOpen] = useState(false);
 
@@ -117,7 +118,7 @@ export function AppHeader() {
               {user?.email ? ` · ${user.email.split('@')[0]}` : ''}
             </span>
           )}
-          {tenant && role !== 'driver' && (
+          {tenant && canUseAdminDashboard(role) && (
             <button
               type="button"
               onClick={() => navigate('settings')}
@@ -139,7 +140,7 @@ export function AppHeader() {
               {t('superadmin.nav')}
             </button>
           )}
-          {(role === 'owner' || role === 'dispatcher') && (
+          {canManageDriverRoster(role) && (
           <button
             type="button"
             onClick={() => navigate('settings')}

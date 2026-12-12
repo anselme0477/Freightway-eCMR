@@ -29,8 +29,8 @@ export function BillingSettingsPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const canView = role === 'owner' || role === 'dispatcher';
-  const canSave = role === 'owner';
+  const canView = role === 'admin';
+  const canSave = role === 'admin';
 
   useEffect(() => {
     if (!canView) return;
@@ -45,7 +45,7 @@ export function BillingSettingsPage() {
   }, [canView]);
 
   if (!canView) {
-    return <p className="text-sm text-slate-600 dark:text-slate-400">{t('billing.settings.dispatcherOnly')}</p>;
+    return <p className="text-sm text-slate-600 dark:text-slate-400">{t('billing.settings.adminOnly')}</p>;
   }
 
   const onSave = async () => {

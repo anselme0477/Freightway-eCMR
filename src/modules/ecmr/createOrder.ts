@@ -25,5 +25,6 @@ export function createEcmrOrder(input: NewEcmrInput, location: LocationStamp | n
     sealExportHash: null,
     verificationCode: null,
     exportHashAt: null,
+    createdByUserId: null,
   };
 }
