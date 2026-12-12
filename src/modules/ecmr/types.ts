@@ -77,6 +77,8 @@ export type EcmrOrder = {
   roadsideVisibleUntil: string | null;
   sealExportHash: string | null;
   verificationCode: string | null;
+  /** Set when a PDF export hash was stored on the server (remote e-CMRs). */
+  exportHashAt: string | null;
 };
 
 export type NewEcmrInput = {
@@ -110,6 +112,7 @@ export function normalizeOrder(order: EcmrOrder): EcmrOrder {
     roadsideVisibleUntil: order.roadsideVisibleUntil ?? null,
     sealExportHash: order.sealExportHash ?? null,
     verificationCode: order.verificationCode ?? null,
+    exportHashAt: order.exportHashAt ?? null,
   };
 }
 

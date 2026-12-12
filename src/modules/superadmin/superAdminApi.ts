@@ -17,6 +17,15 @@ export type SuperAdminOverview = {
   stagingPurgeLastCount: number | null;
 };
 
+export type SuperAdminLegacyPdfRow = {
+  ecmr_id: string;
+  reference_number: string;
+  official_cmr_number: string | null;
+  export_hash_at: string;
+  sealed_at: string | null;
+  tenant_name: string;
+};
+
 export type SuperAdminTenantRow = {
   id: string;
   name: string;
@@ -93,4 +102,10 @@ export async function fetchSuperAdminIntegrationFailures(): Promise<unknown[]> {
   const { data, error } = await supabase.rpc('super_admin_integration_failures');
   if (error) throw error;
   return Array.isArray(data) ? data : [];
+}
+
+export async function fetchSuperAdminLegacyPdfExports(limit = 100): Promise<SuperAdminLegacyPdfRow[]> {
+  const { data, error } = await supabase.rpc('super_admin_list_legacy_pdf_exports', { p_limit: limit });
+  if (error) throw error;
+  return (Array.isArray(data) ? data : []) as SuperAdminLegacyPdfRow[];
 }

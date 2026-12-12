@@ -26,6 +26,7 @@ import { EcmrCalendarLinks } from './EcmrCalendarLinks';
 import { EcmrDriverAssign } from './EcmrDriverAssign';
 import { EcmrSealDialog } from './EcmrSealDialog';
 import { isRemoteEcmrId } from '../ecmr/ecmrRemote';
+import { needsPdfByteHashReexport } from '../ecmr/pdfExportLegacy';
 import { formatVerificationCodeDisplay } from '../ecmr/verificationCode';
 
 type EcmrDetailDrawerProps = {
@@ -93,6 +94,10 @@ export function EcmrDetailDrawer({
     setDownloadBusy(true);
     try {
       const exportHash = await downloadEcmrPdf(order);
+      const exportHashAt = new Date().toISOString();
+      if (remote) {
+        pushOrder({ ...order, exportHashAt });
+      }
       if (remote && opts.sealAfter) {
         await runSeal({ sealExportHash: exportHash, resetRoadside: opts.resetRoadside ?? false });
       } else if (remote && opts.updateSealHashOnly) {
@@ -102,6 +107,8 @@ export function EcmrDetailDrawer({
       setDownloadBusy(false);
     }
   };
+
+  const showLegacyPdfBanner = remote && canDispatch && needsPdfByteHashReexport(order.exportHashAt);
 
   const handleDownloadClick = () => {
     if (!remote) {
@@ -219,6 +226,15 @@ export function EcmrDetailDrawer({
                 <DetailItem label={t('dash.drawer.cargo')} value={order.cargoDetails || '-'} />
               </div>
             </dl>
+            {showLegacyPdfBanner && (
+              <div
+                role="status"
+                className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              >
+                <p className="font-semibold">{t('dash.drawer.legacyPdfBanner')}</p>
+                <p className="mt-1 opacity-90">{t('dash.drawer.legacyPdfBannerAction')}</p>
+              </div>
+            )}
             <button
               type="button"
               disabled={downloadBusy || sealBusy}

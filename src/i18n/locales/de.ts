@@ -79,6 +79,15 @@ const de: Dict = {
 
   'superadmin.integrations.title': 'Integration failures',
   'superadmin.integrations.empty': 'No recent delivery failures.',
+  'superadmin.legacyPdf.title': 'PDF verify re-export queue',
+  'superadmin.legacyPdf.subtitle':
+    'e-CMRs whose last export fingerprint predates PDF byte-hash verify (approx. before 11 Dec 2025).',
+  'superadmin.legacyPdf.empty': 'No legacy fingerprints in this list.',
+  'superadmin.legacyPdf.col.ref': 'Reference',
+  'superadmin.legacyPdf.col.tenant': 'Tenant',
+  'superadmin.legacyPdf.col.exportAt': 'Last export',
+  'superadmin.legacyPdf.col.sealed': 'Sealed',
+  'superadmin.legacyPdf.hint': 'In the dispatcher dashboard, open the reference and use Download PDF (confirm re-export if sealed).',
   'theme.toLight': 'Zum hellen Modus wechseln',
   'theme.toDark': 'Zum dunklen Modus wechseln',
   'lang.label': 'Sprache',
@@ -468,6 +477,9 @@ const de: Dict = {
   'dash.drawer.approvedAt': 'Freigegeben am {time}',
   'dash.drawer.log': 'Zeitstempel-Protokoll',
   'dash.drawer.downloadPdf': 'PDF herunterladen',
+  'dash.drawer.legacyPdfBanner': 'Verify may fail on old PDFs',
+  'dash.drawer.legacyPdfBannerAction':
+    'This fingerprint predates PDF byte-hash verify. Download PDF again; if sealed, confirm re-export so #verify matches the file.',
   'driver.sign.open': 'e-CMR unterschreiben',
   'sign.title': 'e-CMR unterschreiben',
   'sign.subtitle': 'Sammeln Sie die Unterschriften von Absender, Frachtführer und Empfänger, um den e-CMR abzuschließen.',

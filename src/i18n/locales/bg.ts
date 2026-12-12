@@ -79,6 +79,15 @@ const bg: Dict = {
 
   'superadmin.integrations.title': 'Integration failures',
   'superadmin.integrations.empty': 'No recent delivery failures.',
+  'superadmin.legacyPdf.title': 'PDF verify re-export queue',
+  'superadmin.legacyPdf.subtitle':
+    'e-CMRs whose last export fingerprint predates PDF byte-hash verify (approx. before 11 Dec 2025).',
+  'superadmin.legacyPdf.empty': 'No legacy fingerprints in this list.',
+  'superadmin.legacyPdf.col.ref': 'Reference',
+  'superadmin.legacyPdf.col.tenant': 'Tenant',
+  'superadmin.legacyPdf.col.exportAt': 'Last export',
+  'superadmin.legacyPdf.col.sealed': 'Sealed',
+  'superadmin.legacyPdf.hint': 'In the dispatcher dashboard, open the reference and use Download PDF (confirm re-export if sealed).',
   'theme.toLight': 'Превключи към светла тема',
   'theme.toDark': 'Превключи към тъмна тема',
   'lang.label': 'Език',
@@ -468,6 +477,9 @@ const bg: Dict = {
   'dash.drawer.approvedAt': 'Одобрен на {time}',
   'dash.drawer.log': 'Времеви дневник',
   'dash.drawer.downloadPdf': 'Изтегли PDF',
+  'dash.drawer.legacyPdfBanner': 'Verify may fail on old PDFs',
+  'dash.drawer.legacyPdfBannerAction':
+    'This fingerprint predates PDF byte-hash verify. Download PDF again; if sealed, confirm re-export so #verify matches the file.',
   'driver.sign.open': 'Подпиши e-CMR',
   'sign.title': 'Подпиши e-CMR',
   'sign.subtitle': 'Съберете подписите на изпращача, превозвача и получателя, за да завършите e-CMR.',

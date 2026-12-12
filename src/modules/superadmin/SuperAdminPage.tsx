@@ -7,8 +7,10 @@ import {
   fetchSuperAdminIntegrationFailures,
   fetchSuperAdminOverview,
   fetchSuperAdminPayments,
+  fetchSuperAdminLegacyPdfExports,
   fetchSuperAdminTenants,
   superAdminUpdateTenant,
+  type SuperAdminLegacyPdfRow,
   type SuperAdminOverview,
   type SuperAdminTenantRow,
 } from './superAdminApi';
@@ -20,22 +22,25 @@ export function SuperAdminPage() {
   const [search, setSearch] = useState('');
   const [payments, setPayments] = useState<unknown[]>([]);
   const [failures, setFailures] = useState<unknown[]>([]);
+  const [legacyPdf, setLegacyPdf] = useState<SuperAdminLegacyPdfRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = async () => {
     setError(null);
     try {
-      const [ov, list, pay, fail] = await Promise.all([
+      const [ov, list, pay, fail, legacy] = await Promise.all([
         fetchSuperAdminOverview(),
         fetchSuperAdminTenants(search),
         fetchSuperAdminPayments(),
         fetchSuperAdminIntegrationFailures(),
+        fetchSuperAdminLegacyPdfExports(150).catch(() => [] as SuperAdminLegacyPdfRow[]),
       ]);
       setOverview(ov);
       setTenants(list);
       setPayments(pay);
       setFailures(fail);
+      setLegacyPdf(legacy);
     } catch {
       setError(t('superadmin.loadError'));
     }
@@ -136,6 +141,47 @@ export function SuperAdminPage() {
           />
         </section>
       )}
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('superadmin.legacyPdf.title')}</h2>
+        <p className="text-sm text-slate-600 dark:text-slate-400">{t('superadmin.legacyPdf.subtitle')}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{t('superadmin.legacyPdf.hint')}</p>
+        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900">
+              <tr>
+                <th className="px-3 py-2">{t('superadmin.legacyPdf.col.ref')}</th>
+                <th className="px-3 py-2">{t('superadmin.legacyPdf.col.tenant')}</th>
+                <th className="px-3 py-2">{t('superadmin.legacyPdf.col.exportAt')}</th>
+                <th className="px-3 py-2">{t('superadmin.legacyPdf.col.sealed')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {legacyPdf.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-3 py-4 text-slate-500">
+                    {t('superadmin.legacyPdf.empty')}
+                  </td>
+                </tr>
+              ) : (
+                legacyPdf.map((row) => (
+                  <tr key={row.ecmr_id} className="border-t border-slate-100 dark:border-slate-800">
+                    <td className="px-3 py-2 font-mono text-xs">
+                      {row.reference_number}
+                      {row.official_cmr_number ? ` · ${row.official_cmr_number}` : ''}
+                    </td>
+                    <td className="px-3 py-2 text-xs">{row.tenant_name}</td>
+                    <td className="px-3 py-2 text-xs">{formatTimestamp(row.export_hash_at)}</td>
+                    <td className="px-3 py-2 text-xs">
+                      {row.sealed_at ? formatTimestamp(row.sealed_at) : '—'}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('superadmin.tenants.title')}</h2>

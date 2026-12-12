@@ -41,6 +41,7 @@ function seedOrder(
     roadsideVisibleUntil: null,
     sealExportHash: null,
     verificationCode: null,
+    exportHashAt: null,
   };
 }
 

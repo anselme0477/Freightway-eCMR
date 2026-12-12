@@ -79,6 +79,15 @@ const tr: Dict = {
 
   'superadmin.integrations.title': 'Integration failures',
   'superadmin.integrations.empty': 'No recent delivery failures.',
+  'superadmin.legacyPdf.title': 'PDF verify re-export queue',
+  'superadmin.legacyPdf.subtitle':
+    'e-CMRs whose last export fingerprint predates PDF byte-hash verify (approx. before 11 Dec 2025).',
+  'superadmin.legacyPdf.empty': 'No legacy fingerprints in this list.',
+  'superadmin.legacyPdf.col.ref': 'Reference',
+  'superadmin.legacyPdf.col.tenant': 'Tenant',
+  'superadmin.legacyPdf.col.exportAt': 'Last export',
+  'superadmin.legacyPdf.col.sealed': 'Sealed',
+  'superadmin.legacyPdf.hint': 'In the dispatcher dashboard, open the reference and use Download PDF (confirm re-export if sealed).',
   'theme.toLight': 'Açık temaya geç',
   'theme.toDark': 'Koyu temaya geç',
   'lang.label': 'Dil',
@@ -468,6 +477,9 @@ const tr: Dict = {
   'dash.drawer.approvedAt': '{time} tarihinde onaylandı',
   'dash.drawer.log': 'Zaman damgası günlüğü',
   'dash.drawer.downloadPdf': 'PDF indir',
+  'dash.drawer.legacyPdfBanner': 'Verify may fail on old PDFs',
+  'dash.drawer.legacyPdfBannerAction':
+    'This fingerprint predates PDF byte-hash verify. Download PDF again; if sealed, confirm re-export so #verify matches the file.',
   'driver.sign.open': 'e-CMR imzala',
   'sign.title': 'e-CMR imzala',
   'sign.subtitle': 'e-CMR’yi tamamlamak için gönderici, taşıyıcı ve alıcı imzalarını toplayın.',

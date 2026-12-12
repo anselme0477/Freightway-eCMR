@@ -24,5 +24,6 @@ export function createEcmrOrder(input: NewEcmrInput, location: LocationStamp | n
     roadsideVisibleUntil: null,
     sealExportHash: null,
     verificationCode: null,
+    exportHashAt: null,
   };
 }

@@ -79,6 +79,15 @@ const nl: Dict = {
 
   'superadmin.integrations.title': 'Integration failures',
   'superadmin.integrations.empty': 'No recent delivery failures.',
+  'superadmin.legacyPdf.title': 'PDF verify re-export queue',
+  'superadmin.legacyPdf.subtitle':
+    'e-CMRs whose last export fingerprint predates PDF byte-hash verify (approx. before 11 Dec 2025).',
+  'superadmin.legacyPdf.empty': 'No legacy fingerprints in this list.',
+  'superadmin.legacyPdf.col.ref': 'Reference',
+  'superadmin.legacyPdf.col.tenant': 'Tenant',
+  'superadmin.legacyPdf.col.exportAt': 'Last export',
+  'superadmin.legacyPdf.col.sealed': 'Sealed',
+  'superadmin.legacyPdf.hint': 'In the dispatcher dashboard, open the reference and use Download PDF (confirm re-export if sealed).',
   'theme.toLight': 'Schakel naar lichte modus',
   'theme.toDark': 'Schakel naar donkere modus',
   'lang.label': 'Taal',
@@ -468,6 +477,9 @@ const nl: Dict = {
   'dash.drawer.approvedAt': 'Goedgekeurd op {time}',
   'dash.drawer.log': 'Tijdstempel-logboek',
   'dash.drawer.downloadPdf': 'PDF downloaden',
+  'dash.drawer.legacyPdfBanner': 'Verify may fail on old PDFs',
+  'dash.drawer.legacyPdfBannerAction':
+    'This fingerprint predates PDF byte-hash verify. Download PDF again; if sealed, confirm re-export so #verify matches the file.',
   'driver.sign.open': 'Teken e-CMR',
   'sign.title': 'Teken e-CMR',
   'sign.subtitle': 'Verzamel de handtekeningen van afzender, vervoerder en ontvanger om de e-CMR af te ronden.',
