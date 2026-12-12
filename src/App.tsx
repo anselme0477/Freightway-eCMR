@@ -32,6 +32,9 @@ import { SuperAdminPage } from './modules/superadmin/SuperAdminPage';
 import { useSuperAdmin } from './lib/useSuperAdmin';
 import { LockedPlanModule } from './components/LockedPlanModule';
 import { Lock } from 'lucide-react';
+import { isMarketingRoute } from './lib/marketingRoutes';
+import { MarketingRoutePage } from './modules/marketing/MarketingPages';
+import { SiteFooter } from './components/SiteFooter';
 
 export default function App() {
   const { t } = useI18n();
@@ -125,21 +128,29 @@ export default function App() {
       case 'super-admin':
         if (!isSuperAdmin) return <LockedModule messageKey="superadmin.denied" />;
         return <SuperAdminPage />;
+      case 'home':
+      case 'faq':
+      case 'privacy':
+      case 'terms':
+        return <MarketingRoutePage route={route} />;
       default:
         return role === 'driver' ? <DriverPage /> : <DispatcherDashboardPage />;
     }
   };
 
+  const marketing = isMarketingRoute(route);
+
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <RoleDefaultRoute role={role} loading={loading} />
       <TrialWorkspaceBanner />
       <InviteLinkWrongAccountBanner />
       <AppHeader />
-      <main className="mx-auto max-w-6xl px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-8 lg:px-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-8 lg:px-8">
         <WorkspaceExpiredGate>{renderPage()}</WorkspaceExpiredGate>
       </main>
-      <MobileTabBar />
+      {marketing ? <SiteFooter className="mt-auto" /> : null}
+      {!marketing ? <MobileTabBar /> : null}
     </div>
   );
 }

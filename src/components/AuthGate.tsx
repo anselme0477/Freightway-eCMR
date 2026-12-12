@@ -6,6 +6,9 @@ import { formatJoinCodeError, formatSignInError } from '../lib/authErrors';
 import { acceptJoinCode } from '../lib/teamRemote';
 import { clearPendingJoinCode, readPendingJoinCode } from '../lib/joinCodeStorage';
 import { supabase } from '../lib/supabase';
+import { useRouter } from '../lib/router';
+import { PublicMarketingLayout } from './PublicMarketingLayout';
+import { MarketingRoutePage } from '../modules/marketing/MarketingPages';
 
 const PORTAL_KEY = 'fw-auth-portal';
 export type AuthPortal = 'company' | 'driver';
@@ -39,6 +42,16 @@ type AuthJump = { portal: AuthPortal; mode: Mode };
 
 function PreAuthLanding() {
   const [jump, setJump] = useState<AuthJump | null>(null);
+  const { route } = useRouter();
+
+  if (route === 'faq' || route === 'privacy' || route === 'terms') {
+    return (
+      <PublicMarketingLayout>
+        <MarketingRoutePage route={route} />
+      </PublicMarketingLayout>
+    );
+  }
+
   return (
     <LandingShell
       onStartTrial={() => {

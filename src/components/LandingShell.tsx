@@ -1,11 +1,12 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Check, Truck } from 'lucide-react';
 import { Moon, Sun } from 'lucide-react';
 import { useI18n } from '../i18n/I18nProvider';
 import { useTheme } from '../lib/theme';
+import { useRouter } from '../lib/router';
 import { LanguagePicker } from './LanguagePicker';
-
-const SUPPORT_EMAIL = import.meta.env.VITE_BILLING_SUPPORT_EMAIL ?? 'admin@freightway.eu';
+import { ContactUsModal } from './ContactUsModal';
+import { SiteFooter } from './SiteFooter';
 
 type LandingShellProps = {
   children: ReactNode;
@@ -24,6 +25,8 @@ export function LandingShell({
 }: LandingShellProps) {
   const { t } = useI18n();
   const { theme, toggle } = useTheme();
+  const { navigate } = useRouter();
+  const [contactOpen, setContactOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-[#f4f8fb] dark:bg-slate-950">
@@ -32,8 +35,27 @@ export function LandingShell({
         aria-hidden="true"
       />
 
-      <header className="relative z-20 flex items-center justify-end gap-2 px-4 py-4 sm:px-6">
-        <LanguagePicker />
+      <header className="relative z-20 mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-6">
+        <button
+          type="button"
+          onClick={() => navigate('home')}
+          className="flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-white/60 dark:hover:bg-slate-800/60"
+          title={t('nav.home')}
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-ocean-600 to-brand-600 text-white shadow-sm">
+            <Truck className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="text-sm font-semibold text-slate-900 dark:text-white">{t('app.name')}</span>
+        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setContactOpen(true)}
+            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+          >
+            {t('nav.contact')}
+          </button>
+          <LanguagePicker />
         <button
           type="button"
           onClick={toggle}
@@ -42,6 +64,7 @@ export function LandingShell({
         >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
+        </div>
       </header>
 
       <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 pb-12 pt-2 sm:px-6 lg:grid-cols-2 lg:items-start lg:gap-12 lg:pb-16">
@@ -106,7 +129,7 @@ export function LandingShell({
             <button
               type="button"
               onClick={onSignIn}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold dark:border-slate-600 dark:bg-slate-900"
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
             >
               {t('landing.ctaSignIn')}
             </button>
@@ -123,17 +146,8 @@ export function LandingShell({
         </section>
       </div>
 
-      <footer className="relative z-10 border-t border-slate-200/80 px-4 py-6 text-center text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          <a href="#track" className="font-medium text-ocean-700 hover:underline dark:text-ocean-300">
-            {t('landing.footerTrack')}
-          </a>
-          <a href="#verify" className="font-medium text-ocean-700 hover:underline dark:text-ocean-300">
-            {t('landing.footerVerify')}
-          </a>
-          <span>{t('landing.footerContact', { email: SUPPORT_EMAIL })}</span>
-        </div>
-      </footer>
+      <SiteFooter className="relative z-10" onContactClick={() => setContactOpen(true)} />
+      <ContactUsModal open={contactOpen} onClose={() => setContactOpen(false)} />
     </div>
   );
 }

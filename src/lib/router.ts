@@ -1,10 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type Route = 'trips' | 'driver' | 'driver/sign' | 'dashboard' | 'esg' | 'whistleblower' | 'settings' | 'super-admin' | 'report';
+export type Route =
+  | 'trips'
+  | 'driver'
+  | 'driver/sign'
+  | 'dashboard'
+  | 'esg'
+  | 'whistleblower'
+  | 'settings'
+  | 'super-admin'
+  | 'report'
+  | 'home'
+  | 'faq'
+  | 'privacy'
+  | 'terms';
 
 function parseHash(): Route {
   const hash = window.location.hash.replace(/^#/, '');
   const pathOnly = hash.split('?')[0] ?? '';
+  if (pathOnly === 'home') return 'home';
+  if (pathOnly === 'faq') return 'faq';
+  if (pathOnly === 'privacy') return 'privacy';
+  if (pathOnly === 'terms') return 'terms';
   if (pathOnly === 'driver') return 'driver';
   if (pathOnly === 'driver/sign') return 'driver/sign';
   if (pathOnly === 'dashboard') return 'dashboard';

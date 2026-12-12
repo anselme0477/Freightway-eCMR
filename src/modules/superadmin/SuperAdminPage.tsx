@@ -113,7 +113,11 @@ export function SuperAdminPage() {
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t('superadmin.subtitle')}</p>
       </header>
 
-      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">{error}</p>}
+      {error && (
+        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
+          {error}
+        </p>
+      )}
 
       {overview && (
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -143,7 +147,7 @@ export function SuperAdminPage() {
       )}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('superadmin.legacyPdf.title')}</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('superadmin.legacyPdf.title')}</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">{t('superadmin.legacyPdf.subtitle')}</p>
         <p className="text-xs text-slate-500 dark:text-slate-400">{t('superadmin.legacyPdf.hint')}</p>
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
@@ -184,13 +188,13 @@ export function SuperAdminPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('superadmin.tenants.title')}</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('superadmin.tenants.title')}</h2>
         <div className="flex gap-2">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('superadmin.tenants.search')}
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           />
           <button type="button" onClick={onSearch} className="rounded-lg bg-ocean-600 px-4 py-2 text-sm font-semibold text-white">
             {t('superadmin.tenants.searchBtn')}
@@ -290,7 +294,7 @@ export function SuperAdminPage() {
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</p>
       <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">{value}</p>
     </div>
   );
@@ -314,7 +318,7 @@ function LogCard({ title, items, empty }: { title: string; items: unknown[]; emp
     <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
       <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
       {items.length === 0 ? (
-        <p className="mt-2 text-xs text-slate-500">{empty}</p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{empty}</p>
       ) : (
         <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto text-xs text-slate-600 dark:text-slate-400">
           {items.map((item, i) => (

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { AppRole } from '../lib/useTenant';
 import { useRouter } from '../lib/router';
+import { isMarketingRoute } from '../lib/marketingRoutes';
 
 const DRIVER_ROUTES = new Set(['driver', 'driver/sign']);
 
@@ -14,6 +15,8 @@ export function RoleDefaultRoute({ role, loading }: Props) {
 
   useEffect(() => {
     if (loading || !role) return;
+
+    if (isMarketingRoute(route)) return;
 
     if (role === 'driver') {
       if (!DRIVER_ROUTES.has(route)) {

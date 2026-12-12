@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { ContactUsModal } from './ContactUsModal';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../lib/AuthProvider';
 import { useI18n, type TranslationKey } from '../i18n/I18nProvider';
@@ -30,6 +31,7 @@ export function AppHeader() {
   const roleLabelKey: TranslationKey | null =
     role === 'owner' ? 'auth.role.owner' : role === 'dispatcher' ? 'auth.role.dispatcher' : role === 'driver' ? 'auth.role.driver' : null;
   const { isSuperAdmin } = useSuperAdmin();
+  const [contactOpen, setContactOpen] = useState(false);
 
   const plan = tenant?.plan ?? 'plus';
 
@@ -55,12 +57,17 @@ export function AppHeader() {
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            title={t('nav.home')}
+            className="flex items-center gap-2 rounded-lg px-1 py-1 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-ocean-600 to-brand-600 text-white shadow-sm">
               <Truck className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="truncate text-sm font-semibold sm:text-base">{t('app.name')}</span>
-          </div>
+            <span className="hidden truncate text-sm font-semibold text-slate-900 dark:text-white sm:inline sm:text-base">{t('app.name')}</span>
+          </button>
 
           <nav aria-label={t('nav.modules')} className="hidden md:block">
             <ul className="flex items-center gap-1">
@@ -93,6 +100,13 @@ export function AppHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setContactOpen(true)}
+            className="hidden rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800 lg:inline-flex"
+          >
+            {t('nav.contact')}
+          </button>
           {roleLabelKey && (
             <span
               className="hidden max-w-[10rem] truncate rounded-full border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300 lg:inline"
@@ -116,7 +130,9 @@ export function AppHeader() {
               type="button"
               onClick={() => navigate('super-admin')}
               className={`hidden rounded-md border px-2 py-1.5 text-xs font-semibold sm:inline-flex ${
-                route === 'super-admin' ? 'border-ocean-500 text-ocean-700' : 'border-slate-300 text-slate-700'
+                route === 'super-admin'
+                  ? 'border-ocean-500 text-ocean-700 dark:border-ocean-400 dark:text-ocean-300'
+                  : 'border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-200'
               }`}
             >
               {t('superadmin.nav')}
@@ -173,6 +189,7 @@ export function AppHeader() {
           </button>
         </div>
       </div>
+      <ContactUsModal open={contactOpen} onClose={() => setContactOpen(false)} />
     </header>
   );
 }

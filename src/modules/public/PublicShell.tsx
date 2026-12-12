@@ -20,7 +20,7 @@ export function PublicShell({ children, title }: PublicShellProps) {
             aria-label={t('lang.label')}
             value={lang}
             onChange={(e) => setLang(e.target.value as LangCode)}
-            className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             {LANGUAGE_OPTIONS.map((option) => (
               <option key={option.code} value={option.code}>
