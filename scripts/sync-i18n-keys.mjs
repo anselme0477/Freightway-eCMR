@@ -18,8 +18,12 @@ for (const file of fs.readdirSync(localesDir)) {
   let added = 0;
   for (const k of keys) {
     if (text.includes(`'${k}':`)) continue;
-    const val = enObj[k].replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    text = text.replace(/\n\};\n\nexport default/, `\n  '${k}': '${val}',\n};\n\nexport default`);
+    const val = enObj[k].replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+    const entry =
+      enObj[k].includes('\n')
+        ? `  '${k}':\n    '${val}',`
+        : `  '${k}': '${val}',`;
+    text = text.replace(/\n\};\n\nexport default/, `\n${entry}\n};\n\nexport default`);
     added++;
   }
   fs.writeFileSync(fp, text);

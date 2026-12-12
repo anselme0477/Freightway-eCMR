@@ -64,9 +64,12 @@ export function TermsPage() {
   return (
     <MarketingArticle titleKey="legal.terms.title">
       <p className="text-xs text-slate-500 dark:text-slate-400">{t('legal.terms.updated')}</p>
+      <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-300">{t('legal.terms.provider')}</p>
       <LegalSection titleKey="legal.terms.s1.title" bodyKey="legal.terms.s1.body" />
       <LegalSection titleKey="legal.terms.s2.title" bodyKey="legal.terms.s2.body" />
       <LegalSection titleKey="legal.terms.s3.title" bodyKey="legal.terms.s3.body" />
+      <LegalSection titleKey="legal.terms.s4.title" bodyKey="legal.terms.s4.body" />
+      <LegalSection titleKey="legal.terms.s5.title" bodyKey="legal.terms.s5.body" />
     </MarketingArticle>
   );
 }

@@ -10,12 +10,14 @@ export type TenantArchiveSettings = {
   hasWebhookSecret: boolean;
 };
 
+export function normalizeArchiveMode(mode: ArchiveMode | string | undefined): ArchiveMode {
+  if (mode === 'webhook' || mode === 'manual' || mode === 'gdpr_staging') return mode;
+  return 'gdpr_staging';
+}
+
 function parseSettings(row: Record<string, unknown>): TenantArchiveSettings {
   const mode = row.archive_mode;
-  const archiveMode: ArchiveMode =
-    mode === 'gdpr_staging' || mode === 'webhook' || mode === 'manual' || mode === 'legacy_public'
-      ? mode
-      : 'legacy_public';
+  const archiveMode = normalizeArchiveMode(typeof mode === 'string' ? mode : undefined);
   return {
     archiveMode,
     stagingTtlHours: typeof row.staging_ttl_hours === 'number' ? row.staging_ttl_hours : 48,
@@ -29,7 +31,7 @@ export async function fetchTenantArchiveSettings(): Promise<TenantArchiveSetting
   const { data, error } = await supabase.rpc('get_tenant_archive_settings');
   if (error) {
     return {
-      archiveMode: 'legacy_public',
+      archiveMode: 'gdpr_staging',
       stagingTtlHours: 48,
       metadataRetentionYears: 10,
       webhookUrl: null,
@@ -56,5 +58,10 @@ export async function saveTenantArchiveSettings(input: {
 }
 
 export function usesGdprStaging(mode: ArchiveMode): boolean {
-  return mode === 'gdpr_staging' || mode === 'webhook' || mode === 'manual';
+  return (
+    mode === 'gdpr_staging' ||
+    mode === 'webhook' ||
+    mode === 'manual' ||
+    mode === 'legacy_public'
+  );
 }

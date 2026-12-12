@@ -859,13 +859,25 @@ const nl: Dict = {
   'legal.privacy.s3.title': 'Your rights',
   'legal.privacy.s3.body': 'Depending on GDPR, you may request access, correction, export, or deletion of personal data. Write to admin@freightway.eu; we will respond within statutory timelines.',
   'legal.terms.title': 'Terms of use',
-  'legal.terms.updated': 'Last updated: December 2025. Product draft — not legal advice.',
-  'legal.terms.s1.title': 'Service',
-  'legal.terms.s1.body': 'FreightWay is provided as software for transport operators. You are responsible for the accuracy of CMR content and compliance with applicable carriage law.',
-  'legal.terms.s2.title': 'Accounts & trials',
-  'legal.terms.s2.body': 'You must keep credentials secure. Trials convert to paid plans per your billing settings. We may suspend accounts for abuse or non-payment.',
-  'legal.terms.s3.title': 'Liability',
-  'legal.terms.s3.body': 'The service is provided with reasonable care but without warranty of uninterrupted operation. Liability is limited to the extent permitted by law in your jurisdiction.',
+  'legal.terms.updated':
+    'Product terms aligned with the FreightWay e-CMR application. Not legal advice — have Belgian counsel review before production use.',
+  'legal.terms.provider':
+    'Effective date: December 2025 · Provider: [Your legal entity, e.g. Freightway BV], [City], Belgium · Enterprise number (KBO/BCE): [0XXX.XXX.XXX]',
+  'legal.terms.s1.title': '1. Service scope & legal compliance (Belgium & EU)',
+  'legal.terms.s1.body':
+    'FreightWay e-CMR is a software service to create, assign, sign, export, and verify electronic consignment notes (e-CMR) for road freight. It is designed to support workflows consistent with the digitalisation of the CMR Convention (including the 2008 Additional Protocol where ratified), Benelux e-CMR practice, and EU electronic freight information (eFTI) goals (Regulation (EU) 2020/1056), without replacing your own legal assessment.\n\nYou are responsible for confirming that an e-CMR (and any related public track or verify link) is accepted on each route, border, and contract, and for carrying paper CMRs or other backups when a jurisdiction or counterparty requires them.',
+  'legal.terms.s2.title': '2. Electronic signatures & cryptographic integrity',
+  'legal.terms.s2.body':
+    'Drivers and parties sign in the application using captured signatures stored with the consignment record. These are evidence of intent in the platform; they are not automatically qualified electronic signatures within the meaning of the eIDAS Regulation unless your organisation separately implements a qualified trust service.\n\nWhen you export a PDF, the service computes a SHA-256 fingerprint of the file bytes and may store it on the consignment. Sealing for roadside verification, audit events, and (where enabled) verification codes support integrity and traceability. Immutable or activated consignments limit changes in line with your workspace rules. Amendments and status changes are reflected in history and audit data rather than silent overwrite of sealed roadside views.',
+  'legal.terms.s3.title': '3. Data hosting, retention & minimisation (GDPR)',
+  'legal.terms.s3.body':
+    'Unlike a “zero-storage only” ledger, FreightWay hosts operational data needed to run the service: account and tenant data, CMR fields, signatures, audit and GPS events you enable, billing settings, and cryptographic fingerprints. Primary processing uses a PostgreSQL database and object storage provided through our cloud stack (configured for EEA hosting in production).\n\nDriver photos use private GDPR staging by default (typically 48 hours, then automatic purge). PDFs are generated on your devices; we store SHA-256 fingerprints, not your PDF files. Under Settings → Archive, Professional and Enterprise tenants may send exports to an HTTPS webhook or adjust staging TTL. We apply access controls (including row-level security), encryption in transit, and data-minimisation such as staging purge and limited public track payloads after seal. SHA-256 fingerprints cannot be turned back into a PDF, but we still hold consignment metadata until you delete it or your configured TTL applies.',
+  'legal.terms.s4.title': '4. User responsibilities & statutory archiving',
+  'legal.terms.s4.body':
+    'You are solely responsible for the accuracy of transport data, goods descriptions, weights, customs references, and party details entered by your users. You must configure archive and retention appropriately for Belgian tax, accounting, and transport rules (including multi-year retention where applicable), download and back up PDFs, and ensure drivers can present valid documentation at roadside checks (digital or paper).\n\nYou must keep credentials, join codes, and dispatcher access secure. Subscription plans, trials, and billing are described under Settings → Billing. We may suspend access for abuse, security risk, or non-payment.',
+  'legal.terms.s5.title': '5. Privacy, security, governing law & liability',
+  'legal.terms.s5.body':
+    'We process personal data (for example driver and contact details, signatures, and location audit events) under the EU GDPR and the Belgian Data Protection Act of 30 July 2018. See #privacy. We do not sell your data. Disclosure may occur to your designated partners via the product, to subprocessors that host the service, or to competent authorities when lawfully required (for example Belgian police, customs, or mobility inspection).\n\nGoverning law: Belgian law. Disputes shall be submitted to the exclusive jurisdiction of the competent Enterprise Court (Ondernemingsrechtbank / Tribunal de l’entreprise) of [your judicial district, e.g. Antwerp or Turnhout], unless mandatory consumer rules provide otherwise.\n\nThe service is provided with reasonable skill and care. Except where liability cannot be limited by law, our aggregate liability is limited to fees paid for the service in the twelve months before the claim.',
   'contact.dragHint': 'Drag to move',
 };
 

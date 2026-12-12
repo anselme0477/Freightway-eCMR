@@ -4,18 +4,20 @@ import { useTenant } from '../../lib/useTenant';
 import { isFeatureAllowed } from '../../lib/planFeatures';
 import {
   fetchTenantArchiveSettings,
+  normalizeArchiveMode,
   saveTenantArchiveSettings,
   type ArchiveMode,
   type TenantArchiveSettings,
 } from '../storage/tenantArchive';
 
-const MODES: ArchiveMode[] = ['legacy_public', 'gdpr_staging', 'manual', 'webhook'];
+const BASE_MODES: ArchiveMode[] = ['gdpr_staging'];
+const PRO_MODES: ArchiveMode[] = ['manual', 'webhook'];
 
 export function ArchiveSettingsPage() {
   const { t } = useI18n();
   const { tenant, role } = useTenant();
   const [settings, setSettings] = useState<TenantArchiveSettings | null>(null);
-  const [mode, setMode] = useState<ArchiveMode>('legacy_public');
+  const [mode, setMode] = useState<ArchiveMode>('gdpr_staging');
   const [webhookUrl, setWebhookUrl] = useState('');
   const [webhookSecret, setWebhookSecret] = useState('');
   const [stagingTtlHours, setStagingTtlHours] = useState(48);
@@ -24,18 +26,23 @@ export function ArchiveSettingsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const plan = tenant?.plan ?? 'plus';
-  const archiveAllowed =
+  const advancedArchiveAllowed =
     isFeatureAllowed(plan, 'feature.archiveStaging') ||
     isFeatureAllowed(plan, 'feature.webhookArchive');
+  const modeOptions = advancedArchiveAllowed ? [...BASE_MODES, ...PRO_MODES] : BASE_MODES;
 
   useEffect(() => {
     void fetchTenantArchiveSettings().then((s) => {
       setSettings(s);
-      setMode(s.archiveMode);
+      let next = normalizeArchiveMode(s.archiveMode);
+      if (!advancedArchiveAllowed && (next === 'webhook' || next === 'manual')) {
+        next = 'gdpr_staging';
+      }
+      setMode(next);
       setWebhookUrl(s.webhookUrl ?? '');
       setStagingTtlHours(s.stagingTtlHours);
     });
-  }, []);
+  }, [advancedArchiveAllowed]);
 
   if (role !== 'owner') {
     return (
@@ -71,7 +78,7 @@ export function ArchiveSettingsPage() {
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('archive.settings.subtitle')}</p>
       </header>
 
-      {!archiveAllowed && (
+      {!advancedArchiveAllowed && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
           {t('archive.settings.planLocked')}
         </p>
@@ -85,11 +92,11 @@ export function ArchiveSettingsPage() {
           id="archive-mode"
           value={mode}
           onChange={(e) => setMode(e.target.value as ArchiveMode)}
-          disabled={!archiveAllowed && mode !== 'legacy_public'}
+          disabled={!advancedArchiveAllowed && modeOptions.length <= 1}
           className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
         >
-          {MODES.map((m) => (
-            <option key={m} value={m} disabled={!archiveAllowed && m !== 'legacy_public'}>
+          {modeOptions.map((m) => (
+            <option key={m} value={m}>
               {t(`archive.mode.${m}`)}
             </option>
           ))}
@@ -105,7 +112,8 @@ export function ArchiveSettingsPage() {
               max={168}
               value={stagingTtlHours}
               onChange={(e) => setStagingTtlHours(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              disabled={!advancedArchiveAllowed}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 disabled:opacity-70"
             />
           </label>
         )}

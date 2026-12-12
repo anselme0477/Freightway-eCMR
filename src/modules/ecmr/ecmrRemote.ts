@@ -236,13 +236,8 @@ export function rowToOrder(row: EcmrRow): EcmrOrder {
 export async function uploadEcmrPhoto(file: File, tenantId: string, ecmrId?: string): Promise<string> {
   const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : file.type === 'application/pdf' ? 'pdf' : 'jpg';
   const settings = await fetchTenantArchiveSettings();
-
   if (!usesGdprStaging(settings.archiveMode)) {
-    const path = `${crypto.randomUUID()}.${extension}`;
-    const bucket = supabase.storage.from('ecmr-photos');
-    const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
-    if (error) throw error;
-    return bucket.getPublicUrl(path).data.publicUrl;
+    throw new Error('Permanent platform photo storage is disabled; use GDPR staging.');
   }
 
   const path = `${tenantId}/${crypto.randomUUID()}.${extension}`;
