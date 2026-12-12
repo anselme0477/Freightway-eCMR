@@ -45,7 +45,7 @@ export function PlatformInvoicesPanel({ canDownload }: Props) {
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('billing.platformInvoices.title')}</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('billing.platformInvoices.title')}</h2>
       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('billing.platformInvoices.subtitle')}</p>
 
       {loading && <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">{t('common.loading')}</p>}
@@ -64,14 +64,14 @@ export function PlatformInvoicesPanel({ canDownload }: Props) {
           {rows.map((row) => (
             <li
               key={row.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800/80"
             >
               <div>
                 <p className="font-medium text-slate-900 dark:text-white">
                   {row.plan ? t(`plan.${row.plan}` as 'plan.plus') : t('billing.platformInvoices.unknownPlan')}
                   {row.billing_interval ? ` · ${row.billing_interval}` : ''}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {new Date(row.created_at).toLocaleDateString()} ·{' '}
                   {row.amount_incl_eur != null ? `€${Number(row.amount_incl_eur).toFixed(2)}` : '—'}
                   {row.peppol_status !== 'skipped' ? ` · Peppol: ${row.peppol_status}` : ''}
@@ -82,7 +82,7 @@ export function PlatformInvoicesPanel({ canDownload }: Props) {
                   type="button"
                   disabled={busyId === row.id}
                   onClick={() => void onDownload(row.id)}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('billing.platformInvoices.downloadUbl')}

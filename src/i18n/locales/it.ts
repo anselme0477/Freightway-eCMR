@@ -849,6 +849,7 @@ const it: Dict = {
   'contact.subjectPrefix': 'FreightWay — ',
   'contact.send': 'Open email',
   'contact.cancel': 'Cancel',
+  'contact.dragHint': 'Drag to move',
   'home.goDashboard': 'Go to dashboard',
   'faq.title': 'Frequently asked questions',
   'faq.q1': 'What is FreightWay CMR?',

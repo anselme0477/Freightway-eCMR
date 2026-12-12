@@ -71,23 +71,23 @@ export function BillingSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         {t('billing.settings.planActiveHint', { plan: t(`plan.${plan}` as 'plan.plus') })}
       </p>
       <PlanPricingCards currentPlan={plan} canManagePlan={canSave} />
       <PlatformInvoicesPanel canDownload={canSave} />
       {usage && (
         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('billing.usage.title')}</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('billing.usage.title')}</h2>
           <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">
             {t('billing.usage.count', { count: usage.cmrCountYear, limit: usage.cmrLimitYear })}
           </p>
-          <p className="mt-1 text-xs text-slate-500">{t('billing.usage.hint')}</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('billing.usage.hint')}</p>
         </section>
       )}
 
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('billing.settings.title')}</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('billing.settings.title')}</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">{t('billing.settings.subtitle')}</p>
         <p className="text-xs text-slate-500 dark:text-slate-400">{t('billing.settings.subscriptionBillingHint')}</p>
 
@@ -97,7 +97,7 @@ export function BillingSettingsPage() {
             value={companyLegalName}
             onChange={(e) => setCompanyLegalName(e.target.value)}
             disabled={!canSave}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
           />
         </label>
         <label className="block text-sm">
@@ -106,7 +106,7 @@ export function BillingSettingsPage() {
             value={companyVat}
             onChange={(e) => setCompanyVat(e.target.value)}
             disabled={!canSave}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
           />
         </label>
         <label className="block text-sm">
@@ -117,7 +117,7 @@ export function BillingSettingsPage() {
             onChange={(e) => setBookkeepingEmail(e.target.value)}
             disabled={!canSave}
             placeholder="inbox@yuki.be"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
           />
         </label>
 
@@ -127,7 +127,7 @@ export function BillingSettingsPage() {
             value={peppolEndpointId}
             onChange={(e) => setPeppolEndpointId(e.target.value)}
             disabled={!canSave}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
           />
         </label>
         <label className="block text-sm">
@@ -136,7 +136,7 @@ export function BillingSettingsPage() {
             value={peppolScheme}
             onChange={(e) => setPeppolScheme(e.target.value)}
             disabled={!canSave}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
           />
         </label>
         {!peppolFreightEnterprise && (
@@ -154,8 +154,8 @@ export function BillingSettingsPage() {
           </button>
         )}
 
-        {message && <p className="text-sm text-success-600">{message}</p>}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {message && <p className="text-sm text-emerald-700 dark:text-emerald-300">{message}</p>}
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       </section>
     </div>
   );

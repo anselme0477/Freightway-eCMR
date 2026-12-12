@@ -73,11 +73,11 @@ export function PlanPricingCards({ currentPlan, canManagePlan = false }: PlanPri
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t('billing.pricing.title')}</h2>
-        <label className="flex items-center gap-2 text-sm">
-          <span className={interval === 'monthly' ? 'font-semibold' : 'text-slate-500'}>{t('billing.pricing.monthly')}</span>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('billing.pricing.title')}</h2>
+        <label className="flex items-center gap-2 text-sm text-slate-800 dark:text-slate-200">
+          <span className={interval === 'monthly' ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}>{t('billing.pricing.monthly')}</span>
           <input type="checkbox" checked={interval === 'annual'} onChange={(e) => setInterval(e.target.checked ? 'annual' : 'monthly')} />
-          <span className={interval === 'annual' ? 'font-semibold' : 'text-slate-500'}>
+          <span className={interval === 'annual' ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}>
             {t('billing.pricing.annual', { pct: Math.round(ANNUAL_DISCOUNT * 100) })}
           </span>
         </label>
@@ -89,7 +89,7 @@ export function PlanPricingCards({ currentPlan, canManagePlan = false }: PlanPri
         </p>
       )}
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         {t('billing.pricing.overage', { price: OVERAGE_BUNDLE_EUR, count: OVERAGE_BUNDLE_CMR })}
       </p>
 
@@ -126,7 +126,7 @@ export function PlanPricingCards({ currentPlan, canManagePlan = false }: PlanPri
 
       {notice && <p className="text-sm text-slate-600 dark:text-slate-400">{notice}</p>}
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         {checkoutLive ? t('billing.pricing.checkoutHintLive') : t('billing.pricing.checkoutHint')}
       </p>
     </section>
@@ -177,7 +177,9 @@ function PlanCard({
   return (
     <div
       className={`flex flex-col rounded-xl border p-4 ${
-        action === 'current' ? 'border-ocean-500 bg-ocean-50/50 dark:bg-ocean-950/30' : 'border-slate-200 dark:border-slate-800'
+        action === 'current'
+          ? 'border-ocean-500 bg-ocean-50/80 dark:border-ocean-600 dark:bg-ocean-950/50'
+          : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
       }`}
     >
       <div className="flex items-baseline justify-between gap-2">
@@ -186,7 +188,7 @@ function PlanCard({
           <span className="text-xs font-semibold uppercase text-ocean-700 dark:text-ocean-300">{t('billing.pricing.current')}</span>
         )}
       </div>
-      <p className="mt-2 text-2xl font-semibold">{display}</p>
+      <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">{display}</p>
       <ul className="mt-3 flex-1 list-disc space-y-1 pl-4 text-xs text-slate-600 dark:text-slate-400">
         {bullets.map((b) => (
           <li key={b}>{b}</li>

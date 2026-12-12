@@ -866,6 +866,7 @@ const es: Dict = {
   'legal.terms.s2.body': 'You must keep credentials secure. Trials convert to paid plans per your billing settings. We may suspend accounts for abuse or non-payment.',
   'legal.terms.s3.title': 'Liability',
   'legal.terms.s3.body': 'The service is provided with reasonable care but without warranty of uninterrupted operation. Liability is limited to the extent permitted by law in your jurisdiction.',
+  'contact.dragHint': 'Drag to move',
 };
 
 export default es;
