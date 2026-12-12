@@ -9,11 +9,30 @@ import { TeamSettingsPage } from './TeamSettingsPage';
 
 type SettingsTab = 'archive' | 'billing' | 'integrations' | 'team';
 
+function parseSettingsTabFromHash(): SettingsTab | null {
+  const hash = window.location.hash.replace(/^#/, '');
+  const query = hash.includes('?') ? hash.split('?')[1] ?? '' : '';
+  const tab = new URLSearchParams(query).get('tab');
+  if (tab === 'archive' || tab === 'billing' || tab === 'integrations' || tab === 'team') return tab;
+  return null;
+}
+
 export function SettingsPage() {
   const { t } = useI18n();
   const { role } = useTenant();
   const isAdmin = canUseAdminDashboard(role);
-  const [tab, setTab] = useState<SettingsTab>(isAdmin ? 'archive' : 'team');
+  const [tab, setTab] = useState<SettingsTab>(() => {
+    const fromHash = parseSettingsTabFromHash();
+    if (fromHash === 'team') return 'team';
+    if (fromHash && isAdmin) return fromHash;
+    return isAdmin ? 'archive' : 'team';
+  });
+
+  useEffect(() => {
+    const fromHash = parseSettingsTabFromHash();
+    if (!fromHash) return;
+    if (fromHash === 'team' || isAdmin) setTab(fromHash);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!isAdmin && tab !== 'team') {

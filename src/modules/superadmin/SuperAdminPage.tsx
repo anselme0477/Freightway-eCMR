@@ -14,6 +14,8 @@ import {
   type SuperAdminOverview,
   type SuperAdminTenantRow,
 } from './superAdminApi';
+import { MyWorkspacePanel } from './MyWorkspacePanel';
+import { PlanMatrixSection } from './PlanMatrixSection';
 
 export function SuperAdminPage() {
   const { t } = useI18n();
@@ -118,6 +120,9 @@ export function SuperAdminPage() {
           {error}
         </p>
       )}
+
+      <MyWorkspacePanel />
+      <PlanMatrixSection />
 
       {overview && (
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
